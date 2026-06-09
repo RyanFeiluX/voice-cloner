@@ -8,8 +8,6 @@ Rectangle {
     border.color: "#333"
     border.width: 1
 
-    property alias model: listView.model
-
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: 4
@@ -41,51 +39,47 @@ Rectangle {
             }
         }
 
-        ListView {
-            id: listView
+        Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            clip: true
-            model: app.logModel
+            color: "#1e1e1e"
+            border.color: "#333"
+            border.width: 1
+            radius: 2
 
-            onCountChanged: {
-                positionViewAtEnd()
-            }
+            Flickable {
+                id: flickable
+                anchors.fill: parent
+                anchors.margins: 4
+                contentWidth: width
+                contentHeight: logText.implicitHeight
+                clip: true
+                flickableDirection: Flickable.VerticalFlick
 
-            delegate: Rectangle {
-                width: listView.width
-                height: logText.implicitHeight + 8
-                color: model.level === "ERROR" ? "#3a1515"
-                     : model.level === "WARN"  ? "#3a3015"
-                     : model.level === "SEND"  ? "#15253a"
-                     : model.level === "RECV"  ? "#1a2a1a"
-                     : model.level === "OK"    ? "#153a1a"
-                     : "transparent"
+                function ensureVisible(r) {
+                    if (contentX >= r.x)
+                        contentX = r.x
+                    else if (contentX + width <= r.x + r.width)
+                        contentX = r.x + r.width - width
+                    if (contentY >= r.y)
+                        contentY = r.y
+                    else if (contentY + height <= r.y + r.height)
+                        contentY = r.y + r.height - height
+                }
 
                 TextEdit {
                     id: logText
-                    anchors.fill: parent
-                    anchors.leftMargin: 6
-                    anchors.rightMargin: 6
-                    anchors.topMargin: 3
-                    anchors.bottomMargin: 3
+                    width: flickable.width
                     readOnly: true
                     selectByMouse: true
                     color: "#ccc"
                     font.family: "Consolas"
                     font.pixelSize: 11
                     wrapMode: TextEdit.Wrap
-                    text: {
-                        var levelColor = model.level === "ERROR" ? "[ERR] "
-                                      : model.level === "WARN"  ? "[WRN] "
-                                      : model.level === "SEND"  ? "[>>>] "
-                                      : model.level === "RECV"  ? "[<<<] "
-                                      : model.level === "OK"    ? "[ OK] "
-                                      : "[---] "
-                        return model.timestamp + " " + levelColor + "[" + model.category + "] " + model.message
-                    }
+                    text: app.logModel.fullText
                     selectedTextColor: "#ffffff"
                     selectionColor: "#4466aa"
+                    onCursorRectangleChanged: flickable.ensureVisible(cursorRectangle)
                 }
             }
 

@@ -6,7 +6,14 @@ ColumnLayout {
     id: root
 
     property alias currentModel: modelCombo.currentText
-    property alias currentLanguage: langCombo.currentText
+    property string currentLanguage: langCodes[langCombo.currentIndex] || "zh"
+
+    property var langCodes: ["zh", "en", "de", "it", "pt", "es", "ja", "ko", "fr", "ru"]
+    property var langNames: [
+        "Chinese (zh)", "English (en)", "German (de)", "Italian (it)",
+        "Portuguese (pt)", "Spanish (es)", "Japanese (ja)", "Korean (ko)",
+        "French (fr)", "Russian (ru)"
+    ]
 
     GridLayout {
         columns: 2
@@ -37,19 +44,7 @@ ColumnLayout {
         ComboBox {
             id: langCombo
             Layout.fillWidth: true
-            model: [
-                { text: "Chinese (zh)", value: "zh" },
-                { text: "English (en)", value: "en" },
-                { text: "German (de)", value: "de" },
-                { text: "Italian (it)", value: "it" },
-                { text: "Portuguese (pt)", value: "pt" },
-                { text: "Spanish (es)", value: "es" },
-                { text: "Japanese (ja)", value: "ja" },
-                { text: "Korean (ko)", value: "ko" },
-                { text: "French (fr)", value: "fr" },
-                { text: "Russian (ru)", value: "ru" }
-            ]
-            textRole: "text"
+            model: root.langNames
         }
 
         Label { text: "Region:" }

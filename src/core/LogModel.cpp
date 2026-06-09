@@ -33,6 +33,22 @@ QHash<int, QByteArray> LogModel::roleNames() const {
 
 int LogModel::count() const { return m_entries.size(); }
 
+QString LogModel::fullText() const {
+    QString result;
+    for (const auto &e : m_entries) {
+        QString prefix;
+        if (e.level == "ERROR")      prefix = "[ERR] ";
+        else if (e.level == "WARN")  prefix = "[WRN] ";
+        else if (e.level == "SEND")  prefix = "[>>>] ";
+        else if (e.level == "RECV")  prefix = "[<<<] ";
+        else if (e.level == "OK")    prefix = "[ OK] ";
+        else                         prefix = "[---] ";
+
+        result += e.timestamp.toString("HH:mm:ss.zzz") + " " + prefix + "[" + e.category + "] " + e.message + "\n";
+    }
+    return result;
+}
+
 void LogModel::append(const QString &level, const QString &category, const QString &message) {
     beginInsertRows(QModelIndex(), m_entries.size(), m_entries.size());
     m_entries.append({QDateTime::currentDateTime(), level, category, message});

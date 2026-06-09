@@ -15,6 +15,7 @@ struct LogEntry {
 class LogModel : public QAbstractListModel {
     Q_OBJECT
     Q_PROPERTY(int count READ count NOTIFY countChanged)
+    Q_PROPERTY(QString fullText READ fullText NOTIFY countChanged)
 
 public:
     enum Roles {
@@ -31,6 +32,7 @@ public:
     QHash<int, QByteArray> roleNames() const override;
 
     int count() const;
+    QString fullText() const;
 
     Q_INVOKABLE void append(const QString &level, const QString &category, const QString &message);
     Q_INVOKABLE void clear();
