@@ -1,0 +1,170 @@
+#include "src/app/Application.h"
+#include <QQmlContext>
+#include <QFile>
+#include <QJsonDocument>
+#include <QJsonArray>
+#include <QStandardPaths>
+#include <QDir>
+#include <QGuiApplication>
+#include <QClipboard>
+
+Application::Application(QObject *parent)
+    : QObject(parent)
+    , m_config(new Config(this))
+    , m_qwenCloner(new QwenVoiceCloner(m_config, this))
+    , m_logModel(new LogModel(this))
+{
+    connect(m_qwenCloner, &VoiceCloner::voiceCreated, this, &Application::onVoiceCreated);
+    connect(m_qwenCloner, &VoiceCloner::error, this, &Application::onCloneError);
+
+    connect(m_qwenCloner, &QwenVoiceCloner::logMessage,
+            this, [this](const QString &level, const QString &cat, const QString &msg) {
+        m_logModel->append(level, cat, msg);
+    });
+
+    m_logModel->append("INFO", "App", "VoiceCloner initialized");
+    loadVoices();
+}
+
+Application::~Application() {}
+
+void Application::initialize(QQmlApplicationEngine &engine)
+{
+    engine.rootContext()->setContextProperty("app", this);
+    engine.rootContext()->setContextProperty("config", m_config);
+}
+
+bool Application::isBusy() const { return m_qwenCloner->isBusy(); }
+
+int Application::voiceCount() const { return m_voices.size(); }
+
+LogModel* Application::logModel() const { return m_logModel; }
+
+QVariantList Application::voices() const
+{
+    QVariantList list;
+    for (VoiceRecord *record : m_voices) {
+        QVariantMap map;
+        map["voiceId"] = record->voiceId();
+        map["provider"] = record->provider();
+        map["model"] = record->model();
+        map["region"] = record->region();
+        map["brief"] = record->brief();
+        map["createdAt"] = record->createdAt();
+        list.append(map);
+    }
+    return list;
+}
+
+void Application::cloneVoice(
+    const QString &audioFilePath,
+    const QString &targetModel,
+    const QString &preferredName,
+    const QString &language)
+{
+    m_logModel->append("INFO", "App",
+        QString("Clone request: model=%1, name=%2, lang=%3, file=%4")
+            .arg(targetModel, preferredName, language, QFileInfo(audioFilePath).fileName()));
+    m_qwenCloner->createVoice(audioFilePath, targetModel, preferredName, language);
+}
+
+void Application::removeVoice(int index)
+{
+    if (index < 0 || index >= m_voices.size()) return;
+
+    VoiceRecord *record = m_voices.takeAt(index);
+    m_logModel->append("INFO", "App", QString("Removed voice: %1").arg(record->voiceId()));
+    record->deleteLater();
+    saveVoices();
+    emit voiceCountChanged();
+}
+
+void Application::exportVoices(const QString &filePath)
+{
+    QJsonArray arr;
+    for (VoiceRecord *record : m_voices)
+        arr.append(record->toJson());
+
+    QFile file(filePath);
+    if (file.open(QIODevice::WriteOnly)) {
+        file.write(QJsonDocument(arr).toJson());
+        m_logModel->append("INFO", "App", QString("Exported %1 voices to %2").arg(m_voices.size()).arg(filePath));
+    }
+}
+
+void Application::importVoices(const QString &filePath)
+{
+    QFile file(filePath);
+    if (!file.open(QIODevice::ReadOnly)) return;
+
+    QJsonArray arr = QJsonDocument::fromJson(file.readAll()).array();
+    int count = 0;
+    for (const QJsonValue &val : arr) {
+        VoiceRecord *record = VoiceRecord::fromJson(val.toObject(), this);
+        if (record) {
+            m_voices.append(record);
+            count++;
+            emit voiceCloned(record->voiceId(), record->provider(), record->model());
+        }
+    }
+    m_logModel->append("INFO", "App", QString("Imported %1 voices from %2").arg(count).arg(filePath));
+    saveVoices();
+    emit voiceCountChanged();
+}
+
+void Application::onVoiceCreated(const CloneResult &result)
+{
+    if (result.success) {
+        VoiceRecord *record = new VoiceRecord(result, this);
+        m_voices.append(record);
+        saveVoices();
+        emit voiceCountChanged();
+        emit voiceCloned(result.voiceId, result.provider, result.model);
+        m_logModel->append("OK", "API",
+            QString("Voice created: %1 (model=%2)").arg(result.voiceId, result.model));
+    } else {
+        emit cloneError(result.errorMessage);
+        m_logModel->append("ERROR", "API", result.errorMessage);
+    }
+}
+
+void Application::onCloneError(const QString &message)
+{
+    emit cloneError(message);
+    m_logModel->append("ERROR", "API", message);
+}
+
+void Application::loadVoices()
+{
+    QString path = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    QFile file(path + "/voices.json");
+    if (!file.open(QIODevice::ReadOnly)) return;
+
+    QJsonArray arr = QJsonDocument::fromJson(file.readAll()).array();
+    for (const QJsonValue &val : arr) {
+        VoiceRecord *record = VoiceRecord::fromJson(val.toObject(), this);
+        if (record)
+            m_voices.append(record);
+    }
+    m_logModel->append("INFO", "App", QString("Loaded %1 saved voices").arg(m_voices.size()));
+}
+
+void Application::saveVoices()
+{
+    QString path = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    QDir().mkpath(path);
+
+    QJsonArray arr;
+    for (VoiceRecord *record : m_voices)
+        arr.append(record->toJson());
+
+    QFile file(path + "/voices.json");
+    if (file.open(QIODevice::WriteOnly)) {
+        file.write(QJsonDocument(arr).toJson());
+    }
+}
+
+void Application::copyToClipboard(const QString &text)
+{
+    QGuiApplication::clipboard()->setText(text);
+}

@@ -1,0 +1,60 @@
+#include "src/core/AudioEncoder.h"
+#include <QFile>
+#include <QFileInfo>
+#include <QByteArray>
+
+AudioEncoder::AudioEncoder(QObject *parent) : QObject(parent) {}
+
+QString AudioEncoder::encodeFileToBase64(const QString &filePath) const
+{
+    QFile file(filePath);
+    if (!file.open(QIODevice::ReadOnly))
+        return QString();
+
+    QByteArray data = file.readAll();
+    return data.toBase64();
+}
+
+QString AudioEncoder::toDataUri(const QString &base64Data, const QString &mimeType) const
+{
+    return QString("data:%1;base64,%2").arg(mimeType, base64Data);
+}
+
+QString AudioEncoder::detectMimeType(const QString &filePath) const
+{
+    QString suffix = QFileInfo(filePath).suffix().toLower();
+    if (suffix == "wav") return "audio/wav";
+    if (suffix == "mp3") return "audio/mpeg";
+    if (suffix == "m4a") return "audio/mp4";
+    if (suffix == "ogg") return "audio/ogg";
+    if (suffix == "flac") return "audio/flac";
+    return "audio/mpeg";
+}
+
+bool AudioEncoder::validateAudioFile(const QString &filePath, QString &errorOut) const
+{
+    QFileInfo info(filePath);
+    if (!info.exists()) {
+        errorOut = "File does not exist";
+        return false;
+    }
+
+    QStringList validExtensions = {"wav", "mp3", "m4a"};
+    QString suffix = info.suffix().toLower();
+    if (!validExtensions.contains(suffix)) {
+        errorOut = QString("Unsupported format: .%1. Use WAV, MP3, or M4A").arg(suffix);
+        return false;
+    }
+
+    if (info.size() > 10 * 1024 * 1024) {
+        errorOut = "File exceeds 10 MB limit";
+        return false;
+    }
+
+    if (info.size() < 1024) {
+        errorOut = "File is too small (minimum ~1KB)";
+        return false;
+    }
+
+    return true;
+}

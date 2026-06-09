@@ -1,0 +1,32 @@
+                    GNU LESSER GENERAL PUBLIC LICENSE
+                       Version 3, 29 June 2007
+
+ Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>
+ Everyone is permitted to copy and distribute verbatim copies
+ of this license document, but changing it is not allowed.
+
+  This version of the GNU Lesser General Public License incorporates
+the terms and conditions of version 3 of the GNU General Public
+License, supplemented by the additional permissions listed below.
+
+  0. Additional Definitions.
+
+  1. Exception to Section 3 of the GNU GPL.
+
+  2. Conveying Modified Versions.
+
+  3. Conveying Non-Source Forms.
+
+  4. Conveying Source Forms.
+
+  5. Combined Libraries.
+
+  6. Revised Versions.
+
+For the full license text, see: https://www.gnu.org/licenses/lgpl-3.0.html
+
+This application uses Qt libraries licensed under the GNU Lesser General
+Public License v3 (LGPLv3). The Qt libraries are dynamically linked,
+and users are free to replace them with modified versions.
+
+Qt source code is available at: https://download.qt.io/official_releases/qt/

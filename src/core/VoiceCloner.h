@@ -1,0 +1,32 @@
+#pragma once
+
+#include <QObject>
+#include <QString>
+#include <QVariantMap>
+#include "Types.h"
+
+class VoiceCloner : public QObject {
+    Q_OBJECT
+    Q_PROPERTY(bool busy READ isBusy NOTIFY busyChanged)
+
+public:
+    explicit VoiceCloner(QObject *parent = nullptr) : QObject(parent) {}
+    virtual ~VoiceCloner() = default;
+
+    virtual bool isBusy() const = 0;
+    virtual QString providerName() const = 0;
+    virtual QStringList availableModels() const = 0;
+    virtual QStringList supportedLanguages() const = 0;
+
+    Q_INVOKABLE virtual void createVoice(
+        const QString &audioFilePath,
+        const QString &targetModel,
+        const QString &preferredName,
+        const QString &language
+    ) = 0;
+
+signals:
+    void busyChanged();
+    void voiceCreated(const CloneResult &result);
+    void error(const QString &message);
+};

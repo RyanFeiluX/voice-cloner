@@ -1,0 +1,29 @@
+#pragma once
+
+#include <QString>
+#include <QMetaType>
+
+enum class ProviderType {
+    Qwen,
+    OpenAI,
+    Azure
+};
+
+enum class Region {
+    Beijing,
+    Singapore
+};
+
+struct CloneResult {
+    bool success = false;
+    QString voiceId;
+    QString provider;
+    QString model;
+    QString region;
+    QString brief;
+    QString errorMessage;
+};
+
+Q_DECLARE_METATYPE(CloneResult)
+Q_DECLARE_METATYPE(ProviderType)
+Q_DECLARE_METATYPE(Region)

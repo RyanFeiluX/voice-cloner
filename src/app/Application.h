@@ -1,0 +1,59 @@
+#pragma once
+
+#include <QObject>
+#include <QQmlApplicationEngine>
+#include <QList>
+#include "src/core/VoiceRecord.h"
+#include "src/core/QwenVoiceCloner.h"
+#include "src/core/LogModel.h"
+#include "src/app/Config.h"
+
+class Application : public QObject {
+    Q_OBJECT
+    Q_PROPERTY(bool busy READ isBusy NOTIFY busyChanged)
+    Q_PROPERTY(int voiceCount READ voiceCount NOTIFY voiceCountChanged)
+    Q_PROPERTY(LogModel* logModel READ logModel CONSTANT)
+    Q_PROPERTY(QVariantList voices READ voices NOTIFY voiceCountChanged)
+
+public:
+    explicit Application(QObject *parent = nullptr);
+    ~Application();
+
+    void initialize(QQmlApplicationEngine &engine);
+
+    bool isBusy() const;
+    int voiceCount() const;
+    LogModel* logModel() const;
+    QVariantList voices() const;
+
+    Q_INVOKABLE void cloneVoice(
+        const QString &audioFilePath,
+        const QString &targetModel,
+        const QString &preferredName,
+        const QString &language
+    );
+
+    Q_INVOKABLE void removeVoice(int index);
+    Q_INVOKABLE void exportVoices(const QString &filePath);
+    Q_INVOKABLE void importVoices(const QString &filePath);
+    Q_INVOKABLE void copyToClipboard(const QString &text);
+
+signals:
+    void busyChanged();
+    void voiceCountChanged();
+    void voiceCloned(const QString &voiceId, const QString &provider, const QString &model);
+    void cloneError(const QString &message);
+
+private slots:
+    void onVoiceCreated(const CloneResult &result);
+    void onCloneError(const QString &message);
+
+private:
+    void loadVoices();
+    void saveVoices();
+
+    Config *m_config;
+    QwenVoiceCloner *m_qwenCloner;
+    LogModel *m_logModel;
+    QList<VoiceRecord *> m_voices;
+};

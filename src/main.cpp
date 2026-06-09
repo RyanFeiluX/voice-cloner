@@ -1,0 +1,30 @@
+#include <QGuiApplication>
+#include <QQmlApplicationEngine>
+#include <QQmlContext>
+#include "src/app/Application.h"
+
+int main(int argc, char *argv[])
+{
+    QCoreApplication::setOrganizationName("VoiceCloner");
+    QCoreApplication::setApplicationName("VoiceCloner");
+    QCoreApplication::setApplicationVersion("1.0.0");
+
+    QGuiApplication app(argc, argv);
+
+    Application application;
+
+    QQmlApplicationEngine engine;
+    application.initialize(engine);
+
+    QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed,
+                     &app, []() {
+        QCoreApplication::exit(-1);
+    });
+
+    engine.load(QUrl(QStringLiteral("qrc:/qt/qml/VoiceCloner/src/ui/qml/main.qml")));
+
+    if (engine.rootObjects().isEmpty())
+        return -1;
+
+    return app.exec();
+}
