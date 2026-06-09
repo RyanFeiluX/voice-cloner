@@ -26,6 +26,9 @@ public:
         const QString &language
     ) override;
 
+    Q_INVOKABLE void listVoices() override;
+    Q_INVOKABLE void deleteVoice(const QString &voiceId) override;
+
 signals:
     void logMessage(const QString &level, const QString &category, const QString &message);
 
@@ -33,6 +36,8 @@ private slots:
     void onReplyFinished(QNetworkReply *reply);
 
 private:
+    enum class RequestType { Create, List, Delete };
+
     QString baseUrl() const;
     QString buildPayload(
         const QString &dataUri,
@@ -45,4 +50,8 @@ private:
     QNetworkAccessManager *m_networkManager;
     bool m_busy = false;
     QString m_pendingTargetModel;
+    QString m_pendingDeleteVoiceId;
+    RequestType m_pendingRequestType = RequestType::Create;
+    int m_pendingListPageIndex = 0;
+    QVariantList m_pendingListAllVoices;
 };

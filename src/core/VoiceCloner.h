@@ -25,8 +25,13 @@ public:
         const QString &language
     ) = 0;
 
+    Q_INVOKABLE virtual void listVoices() = 0;
+    Q_INVOKABLE virtual void deleteVoice(const QString &voiceId) = 0;
+
 signals:
     void busyChanged();
     void voiceCreated(const CloneResult &result);
+    void voiceListReceived(const QVariantList &voices);
+    void voiceDeleted(const QString &voiceId, bool success, const QString &errorMessage);
     void error(const QString &message);
 };

@@ -39,16 +39,22 @@ public:
     Q_INVOKABLE void exportVoices(const QString &filePath);
     Q_INVOKABLE void importVoices(const QString &filePath);
     Q_INVOKABLE void copyToClipboard(const QString &text);
+    Q_INVOKABLE void listOnlineVoices();
+    Q_INVOKABLE void deleteOnlineVoice(const QString &voiceId);
 
 signals:
     void busyChanged();
     void voiceCountChanged();
     void voiceCloned(const QString &voiceId, const QString &provider, const QString &model);
     void cloneError(const QString &message);
+    void onlineVoiceListReceived(const QVariantList &voices);
+    void onlineVoiceDeleted(const QString &voiceId, bool success, const QString &errorMessage);
 
 private slots:
     void onVoiceCreated(const CloneResult &result);
     void onCloneError(const QString &message);
+    void onVoiceListReceived(const QVariantList &voices);
+    void onVoiceDeleted(const QString &voiceId, bool success, const QString &errorMessage);
 
 private:
     void loadVoices();

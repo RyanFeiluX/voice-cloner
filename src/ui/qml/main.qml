@@ -53,6 +53,16 @@ ApplicationWindow {
             Item { Layout.fillWidth: true }
 
             ToolButton {
+                text: "Manage Voices"
+                onClicked: voiceManagerDialog.open()
+                contentItem: Label {
+                    text: "Manage Voices"
+                    color: "white"
+                    font.pixelSize: 13
+                }
+            }
+
+            ToolButton {
                 text: "\u2699 Settings"
                 onClicked: settingsDialog.open()
                 contentItem: Label {
@@ -214,6 +224,10 @@ ApplicationWindow {
 
     SettingsDialog {
         id: settingsDialog
+    }
+
+    VoiceManagerDialog {
+        id: voiceManagerDialog
     }
 
     FileDialog {

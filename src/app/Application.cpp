@@ -16,6 +16,8 @@ Application::Application(QObject *parent)
 {
     connect(m_qwenCloner, &VoiceCloner::voiceCreated, this, &Application::onVoiceCreated);
     connect(m_qwenCloner, &VoiceCloner::error, this, &Application::onCloneError);
+    connect(m_qwenCloner, &VoiceCloner::voiceListReceived, this, &Application::onVoiceListReceived);
+    connect(m_qwenCloner, &VoiceCloner::voiceDeleted, this, &Application::onVoiceDeleted);
 
     connect(m_qwenCloner, &QwenVoiceCloner::logMessage,
             this, [this](const QString &level, const QString &cat, const QString &msg) {
@@ -176,4 +178,31 @@ void Application::saveVoices()
 void Application::copyToClipboard(const QString &text)
 {
     QGuiApplication::clipboard()->setText(text);
+}
+
+void Application::listOnlineVoices()
+{
+    m_logModel->append("INFO", "App", "Listing online voices...");
+    m_qwenCloner->listVoices();
+}
+
+void Application::deleteOnlineVoice(const QString &voiceId)
+{
+    m_logModel->append("INFO", "App", QString("Deleting online voice: %1").arg(voiceId));
+    m_qwenCloner->deleteVoice(voiceId);
+}
+
+void Application::onVoiceListReceived(const QVariantList &voices)
+{
+    emit onlineVoiceListReceived(voices);
+}
+
+void Application::onVoiceDeleted(const QString &voiceId, bool success, const QString &errorMessage)
+{
+    if (success) {
+        m_logModel->append("OK", "App", QString("Online voice deleted: %1").arg(voiceId));
+    } else {
+        m_logModel->append("ERROR", "App", QString("Failed to delete voice %1: %2").arg(voiceId, errorMessage));
+    }
+    emit onlineVoiceDeleted(voiceId, success, errorMessage);
 }

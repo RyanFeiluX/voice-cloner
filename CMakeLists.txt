@@ -49,6 +49,7 @@ set(QML_FILES
     src/ui/qml/SettingsDialog.qml
     src/ui/qml/ResultPopup.qml
     src/ui/qml/LogPanel.qml
+    src/ui/qml/VoiceManagerDialog.qml
 )
 
 qt_add_executable(${PROJECT_NAME} ${SOURCES} ${HEADERS})
