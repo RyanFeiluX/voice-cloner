@@ -18,11 +18,11 @@ Dialog {
             onlineModel.clear()
             for (var i = 0; i < voices.length; i++) {
                 onlineModel.append({
-                    voice_id: voices[i].voice_id || "",
-                    target_model: voices[i].target_model || "",
-                    language: voices[i].language || "",
-                    gmt_create: voices[i].gmt_create || "",
-                    gmt_modified: voices[i].gmt_modified || ""
+                    voiceId: voices[i].voice_id || "",
+                    targetModel: voices[i].target_model || "",
+                    lang: voices[i].language || "",
+                    createTime: voices[i].gmt_create || "",
+                    modifiedTime: voices[i].gmt_modified || ""
                 })
             }
             loadingLabel.visible = false
@@ -31,7 +31,7 @@ Dialog {
         function onOnlineVoiceDeleted(deletedVoiceId, success, errorMessage) {
             if (success) {
                 for (var i = 0; i < onlineModel.count; i++) {
-                    if (onlineModel.get(i).voice_id === deletedVoiceId) {
+                    if (onlineModel.get(i).voiceId === deletedVoiceId) {
                         onlineModel.remove(i)
                         break
                     }
@@ -101,74 +101,98 @@ Dialog {
                 model: onlineModel
                 spacing: 2
 
-                delegate: Item {
+                delegate: Rectangle {
                     width: listView.width
-                    height: 56
+                    height: 48
+                    color: index % 2 === 0 ? "#fff" : "#f5f5f5"
+                    border.color: "#eee"
+                    border.width: 1
 
-                    Rectangle {
+                    Column {
                         anchors.fill: parent
-                        anchors.margins: 1
-                        color: delMouse.containsMouse ? "#fce4ec" : index % 2 === 0 ? "#fff" : "#f5f5f5"
-                        border.color: delMouse.containsMouse ? "#ef9a9a" : "#e0e0e0"
-                        border.width: 1
-                        radius: 3
+                        anchors.margins: 6
+                        anchors.leftMargin: 8
+                        spacing: 2
 
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.leftMargin: 10
-                            anchors.rightMargin: 10
-                            spacing: 12
+                        Row {
+                            spacing: 6
+                            width: parent.width
 
-                            Rectangle {
-                                width: 28
-                                height: 28
-                                radius: 14
+                            Text {
+                                width: 22
+                                text: "#" + (index + 1)
+                                font.pixelSize: 10
+                                font.bold: true
                                 color: "#b71c1c"
-
-                                Label {
-                                    anchors.centerIn: parent
-                                    text: "#" + (index + 1)
-                                    color: "white"
-                                    font.pixelSize: 10
-                                    font.bold: true
-                                }
                             }
 
-                            Label {
-                                Layout.fillWidth: true
-                                text: JSON.stringify(modelData)
-                                font.pixelSize: 9
+                            Text {
+                                width: parent.width - 130
+                                text: voiceId || ""
+                                font.pixelSize: 11
+                                font.family: "Consolas"
+                                font.bold: true
                                 color: "#333"
                                 elide: Text.ElideRight
+                                clip: true
+                            }
+                        }
+
+                        Row {
+                            spacing: 6
+                            width: parent.width
+
+                            Item { width: 22; height: 1 }
+
+                            Text {
+                                text: targetModel || ""
+                                font.pixelSize: 10
+                                color: "#555"
+                                elide: Text.ElideRight
+                                width: parent.width * 0.38
+                                clip: true
                             }
 
-                            Button {
-                                text: "Copy ID"
-                                flat: true
-                                implicitHeight: 28
-                                font.pixelSize: 11
-                                onClicked: {
-                                    var id = modelData.voice_id || ""
-                                    app.copyToClipboard(id)
+                            Text {
+                                text: lang ? lang.toUpperCase() : ""
+                                font.pixelSize: 10
+                                font.bold: true
+                                color: "#1976d2"
+                            }
+
+                            Text {
+                                text: createTime || ""
+                                font.pixelSize: 10
+                                color: "#888"
+                            }
+
+                            Item { width: 12; height: 1 }
+
+                            Text {
+                                text: "Copy"
+                                font.pixelSize: 10
+                                color: "#1976d2"
+
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: app.copyToClipboard(voiceId)
                                 }
                             }
 
-                            Button {
+                            Text {
                                 text: "Delete"
-                                flat: true
-                                implicitHeight: 28
-                                font.pixelSize: 11
-                                onClicked: {
-                                    confirmDialog.voiceIdToDelete = modelData.voice_id || ""
-                                    confirmDialog.open()
-                                }
-                            }
+                                font.pixelSize: 10
+                                color: "#e74c3c"
 
-                            MouseArea {
-                                id: delMouse
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                acceptedButtons: Qt.NoButton
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        confirmDialog.voiceIdToDelete = voiceId
+                                        confirmDialog.open()
+                                    }
+                                }
                             }
                         }
                     }
