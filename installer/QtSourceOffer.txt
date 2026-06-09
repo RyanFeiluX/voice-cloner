@@ -1,0 +1,20 @@
+Qt Source Code Offer
+
+This application (VoiceCloner) uses Qt libraries licensed under the GNU Lesser
+General Public License v3 (LGPLv3).
+
+In compliance with LGPLv3 requirements, the complete source code of the Qt
+libraries as used in this distribution is available for download at:
+
+  https://download.qt.io/official_releases/qt/6.9/6.9.0/single/
+
+Alternatively, you may request the source code by contacting:
+
+  VoiceCloner Project
+  https://github.com/your-org/voice-cloner
+
+The Qt libraries included in this distribution are dynamically linked, and users
+are free to replace them with their own build of Qt under the LGPLv3 terms.
+
+Qt is Copyright (C) 2024 The Qt Company Ltd. and other contributors.
+Licensed under the GNU Lesser General Public License v3 (LGPLv3).
