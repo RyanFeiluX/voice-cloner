@@ -21,6 +21,8 @@ struct CloneResult {
     QString model;
     QString region;
     QString brief;
+    QString displayName;
+    QString gender;
     QString errorMessage;
 };
 

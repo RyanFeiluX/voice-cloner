@@ -9,6 +9,8 @@ VoiceRecord::VoiceRecord(const CloneResult &result, QObject *parent)
     , m_model(result.model)
     , m_region(result.region)
     , m_brief(result.brief)
+    , m_displayName(result.displayName)
+    , m_gender(result.gender)
     , m_createdAt(QDateTime::currentDateTime().toString(Qt::ISODate))
 {}
 
@@ -17,6 +19,8 @@ QString VoiceRecord::provider() const { return m_provider; }
 QString VoiceRecord::model() const { return m_model; }
 QString VoiceRecord::region() const { return m_region; }
 QString VoiceRecord::brief() const { return m_brief; }
+QString VoiceRecord::displayName() const { return m_displayName; }
+QString VoiceRecord::gender() const { return m_gender; }
 QString VoiceRecord::createdAt() const { return m_createdAt; }
 
 QJsonObject VoiceRecord::toJson() const
@@ -27,6 +31,8 @@ QJsonObject VoiceRecord::toJson() const
         {"model", m_model},
         {"region", m_region},
         {"brief", m_brief},
+        {"displayName", m_displayName},
+        {"gender", m_gender},
         {"createdAt", m_createdAt}
     };
 }
@@ -39,6 +45,8 @@ VoiceRecord *VoiceRecord::fromJson(const QJsonObject &obj, QObject *parent)
     record->m_model = obj["model"].toString();
     record->m_region = obj["region"].toString();
     record->m_brief = obj["brief"].toString();
+    record->m_displayName = obj["displayName"].toString();
+    record->m_gender = obj["gender"].toString();
     record->m_createdAt = obj["createdAt"].toString();
     return record;
 }

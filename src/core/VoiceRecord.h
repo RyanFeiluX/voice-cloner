@@ -13,6 +13,8 @@ class VoiceRecord : public QObject {
     Q_PROPERTY(QString model READ model CONSTANT)
     Q_PROPERTY(QString region READ region CONSTANT)
     Q_PROPERTY(QString brief READ brief CONSTANT)
+    Q_PROPERTY(QString displayName READ displayName CONSTANT)
+    Q_PROPERTY(QString gender READ gender CONSTANT)
     Q_PROPERTY(QString createdAt READ createdAt CONSTANT)
 
 public:
@@ -24,6 +26,8 @@ public:
     QString model() const;
     QString region() const;
     QString brief() const;
+    QString displayName() const;
+    QString gender() const;
     QString createdAt() const;
 
     QJsonObject toJson() const;
@@ -35,5 +39,7 @@ private:
     QString m_model;
     QString m_region;
     QString m_brief;
+    QString m_displayName;
+    QString m_gender;
     QString m_createdAt;
 };

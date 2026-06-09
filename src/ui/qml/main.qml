@@ -111,6 +111,8 @@ ApplicationWindow {
                         audioUploader.selectedFilePath,
                         providerSelector.currentModel,
                         audioUploader.preferredName,
+                        audioUploader.displayName,
+                        audioUploader.gender,
                         providerSelector.currentLanguage
                     )
                 }

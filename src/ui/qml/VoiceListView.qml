@@ -44,7 +44,7 @@ ListView {
                 spacing: 1
 
                 Label {
-                    text: modelData.brief || ("Voice #" + (index + 1))
+                    text: (modelData.displayName || "Voice #" + (index + 1)) + (modelData.gender ? " (" + modelData.gender + ")" : "")
                     font.pixelSize: 13
                     font.bold: true
                     color: "#333"

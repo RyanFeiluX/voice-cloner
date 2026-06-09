@@ -8,6 +8,8 @@ ColumnLayout {
 
     property string selectedFilePath: ""
     property alias preferredName: nameField.text
+    property alias displayName: displayNameField.text
+    property alias gender: genderCombo.currentText
 
     RowLayout {
         Layout.fillWidth: true
@@ -28,6 +30,7 @@ ColumnLayout {
 
     RowLayout {
         Layout.fillWidth: true
+        spacing: 8
 
         Label { text: "Preferred Name:" }
 
@@ -37,6 +40,36 @@ ColumnLayout {
             placeholderText: "e.g. guanyu"
             text: "myvoice"
             validator: RegularExpressionValidator { regularExpression: /^[a-zA-Z0-9_]{1,16}$/ }
+        }
+
+        Rectangle {
+            width: 1
+            Layout.fillHeight: true
+            color: "#ccc"
+        }
+
+        Label { text: "Display Name:" }
+
+        TextField {
+            id: displayNameField
+            Layout.fillWidth: true
+            placeholderText: "e.g. Guan Yu Voice"
+            text: "myvoice"
+        }
+
+        Rectangle {
+            width: 1
+            Layout.fillHeight: true
+            color: "#ccc"
+        }
+
+        Label { text: "Gender:" }
+
+        ComboBox {
+            id: genderCombo
+            Layout.preferredWidth: 100
+            model: ["Male", "Female", "Other"]
+            currentIndex: 0
         }
     }
 

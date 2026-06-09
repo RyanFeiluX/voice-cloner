@@ -50,6 +50,8 @@ QVariantList Application::voices() const
         map["model"] = record->model();
         map["region"] = record->region();
         map["brief"] = record->brief();
+        map["displayName"] = record->displayName();
+        map["gender"] = record->gender();
         map["createdAt"] = record->createdAt();
         list.append(map);
     }
@@ -60,11 +62,15 @@ void Application::cloneVoice(
     const QString &audioFilePath,
     const QString &targetModel,
     const QString &preferredName,
+    const QString &displayName,
+    const QString &gender,
     const QString &language)
 {
+    m_pendingDisplayName = displayName;
+    m_pendingGender = gender;
     m_logModel->append("INFO", "App",
-        QString("Clone request: model=%1, name=%2, lang=%3, file=%4")
-            .arg(targetModel, preferredName, language, QFileInfo(audioFilePath).fileName()));
+        QString("Clone request: model=%1, name=%2, display=%3, gender=%4, lang=%5, file=%6")
+            .arg(targetModel, preferredName, displayName, gender, language, QFileInfo(audioFilePath).fileName()));
     m_qwenCloner->createVoice(audioFilePath, targetModel, preferredName, language);
 }
 
@@ -115,13 +121,16 @@ void Application::importVoices(const QString &filePath)
 void Application::onVoiceCreated(const CloneResult &result)
 {
     if (result.success) {
-        VoiceRecord *record = new VoiceRecord(result, this);
+        CloneResult r = result;
+        r.displayName = m_pendingDisplayName;
+        r.gender = m_pendingGender;
+        VoiceRecord *record = new VoiceRecord(r, this);
         m_voices.append(record);
         saveVoices();
         emit voiceCountChanged();
         emit voiceCloned(result.voiceId, result.provider, result.model);
         m_logModel->append("OK", "API",
-            QString("Voice created: %1 (model=%2)").arg(result.voiceId, result.model));
+            QString("Voice created: %1 (model=%2, display=%3, gender=%4)").arg(result.voiceId, result.model, r.displayName, r.gender));
     } else {
         emit cloneError(result.errorMessage);
         m_logModel->append("ERROR", "API", result.errorMessage);

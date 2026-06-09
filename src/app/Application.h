@@ -30,6 +30,8 @@ public:
         const QString &audioFilePath,
         const QString &targetModel,
         const QString &preferredName,
+        const QString &displayName,
+        const QString &gender,
         const QString &language
     );
 
@@ -56,4 +58,6 @@ private:
     QwenVoiceCloner *m_qwenCloner;
     LogModel *m_logModel;
     QList<VoiceRecord *> m_voices;
+    QString m_pendingDisplayName;
+    QString m_pendingGender;
 };
