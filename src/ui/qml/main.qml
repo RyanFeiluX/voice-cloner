@@ -45,7 +45,7 @@ ApplicationWindow {
             }
 
             Label {
-                text: "Qwen / DashScope"
+                text: app.isCozeMode ? "Coze" : "Qwen / DashScope"
                 color: "#90caf9"
                 font.pixelSize: 12
             }
@@ -113,7 +113,7 @@ ApplicationWindow {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 40
                 text: app.busy ? "Cloning..." : "Clone Voice"
-                enabled: !app.busy && config.apiKey.length > 0
+                enabled: !app.busy && (config.apiKey.length > 0 || config.cozeApiKey.length > 0)
                 font.pixelSize: 14
                 font.bold: true
                 onClicked: {
@@ -123,7 +123,8 @@ ApplicationWindow {
                         audioUploader.preferredName,
                         audioUploader.displayName,
                         audioUploader.gender,
-                        providerSelector.currentLanguage
+                        providerSelector.currentLanguage,
+                        audioUploader.transcriptText
                     )
                 }
 

@@ -23,7 +23,8 @@ public:
         const QString &audioFilePath,
         const QString &targetModel,
         const QString &preferredName,
-        const QString &language
+        const QString &language,
+        const QString &text = {}
     ) override;
 
     Q_INVOKABLE void listVoices() override;

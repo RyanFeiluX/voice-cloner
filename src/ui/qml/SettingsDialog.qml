@@ -8,14 +8,14 @@ Dialog {
     title: "Settings"
     modal: true
     standardButtons: Dialog.Ok | Dialog.Cancel
-    width: 450
+    width: 500
 
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: 16
 
         GroupBox {
-            title: "API Configuration"
+            title: "Qwen / DashScope API"
             Layout.fillWidth: true
 
             ColumnLayout {
@@ -24,7 +24,7 @@ Dialog {
                 RowLayout {
                     Label { text: "API Key:"; Layout.preferredWidth: 80 }
                     TextField {
-                        id: apiKeyField
+                        id: qwenApiKeyField
                         Layout.fillWidth: true
                         text: config.apiKey
                         echoMode: TextInput.Password
@@ -33,7 +33,7 @@ Dialog {
                     Button {
                         text: "Toggle"
                         onClicked: {
-                            apiKeyField.echoMode = apiKeyField.echoMode === TextInput.Password
+                            qwenApiKeyField.echoMode = qwenApiKeyField.echoMode === TextInput.Password
                                 ? TextInput.Normal
                                 : TextInput.Password
                         }
@@ -55,13 +55,55 @@ Dialog {
         }
 
         GroupBox {
+            title: "Coze API"
+            Layout.fillWidth: true
+
+            ColumnLayout {
+                anchors.fill: parent
+
+                RowLayout {
+                    Label { text: "API Key:"; Layout.preferredWidth: 80 }
+                    TextField {
+                        id: cozeApiKeyField
+                        Layout.fillWidth: true
+                        text: config.cozeApiKey
+                        echoMode: TextInput.Password
+                        placeholderText: "pat_..."
+                    }
+                    Button {
+                        text: "Toggle"
+                        onClicked: {
+                            cozeApiKeyField.echoMode = cozeApiKeyField.echoMode === TextInput.Password
+                                ? TextInput.Normal
+                                : TextInput.Password
+                        }
+                    }
+                }
+
+                Label {
+                    text: "Base URL: https://api.coze.cn"
+                    color: "#666"
+                    font.pixelSize: 11
+                }
+
+                Label {
+                    text: "Note: Coze requires an Enterprise plan for voice cloning."
+                    color: "#e67e22"
+                    font.pixelSize: 11
+                    wrapMode: Text.WordWrap
+                    Layout.fillWidth: true
+                }
+            }
+        }
+
+        GroupBox {
             title: "About"
             Layout.fillWidth: true
 
             ColumnLayout {
                 anchors.fill: parent
 
-                Label { text: "Voice Cloner v1.0.0" }
+                Label { text: "Voice Cloner v" + app.version }
                 Label { text: "Qt Framework — LGPLv3 Licensed" ; color: "#666"; font.pixelSize: 11 }
 
                 Button {
@@ -73,6 +115,7 @@ Dialog {
     }
 
     onAccepted: {
-        config.apiKey = apiKeyField.text
+        config.apiKey = qwenApiKeyField.text
+        config.cozeApiKey = cozeApiKeyField.text
     }
 }

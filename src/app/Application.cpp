@@ -12,6 +12,7 @@ Application::Application(QObject *parent)
     : QObject(parent)
     , m_config(new Config(this))
     , m_qwenCloner(new QwenVoiceCloner(m_config, this))
+    , m_cozeCloner(new CozeVoiceCloner(m_config, this))
     , m_logModel(new LogModel(this))
 {
     connect(m_qwenCloner, &VoiceCloner::voiceCreated, this, &Application::onVoiceCreated);
@@ -24,8 +25,19 @@ Application::Application(QObject *parent)
         m_logModel->append(level, cat, msg);
     });
 
+    connect(m_cozeCloner, &VoiceCloner::voiceCreated, this, &Application::onVoiceCreated);
+    connect(m_cozeCloner, &VoiceCloner::error, this, &Application::onCloneError);
+    connect(m_cozeCloner, &VoiceCloner::voiceListReceived, this, &Application::onVoiceListReceived);
+    connect(m_cozeCloner, &VoiceCloner::voiceDeleted, this, &Application::onVoiceDeleted);
+
+    connect(m_cozeCloner, &CozeVoiceCloner::logMessage,
+            this, [this](const QString &level, const QString &cat, const QString &msg) {
+        m_logModel->append(level, cat, msg);
+    });
+
     m_logModel->append("INFO", "App", "VoiceCloner initialized");
     loadVoices();
+    emit activeProviderChanged();
 }
 
 Application::~Application() {}
@@ -36,11 +48,13 @@ void Application::initialize(QQmlApplicationEngine &engine)
     engine.rootContext()->setContextProperty("config", m_config);
 }
 
-bool Application::isBusy() const { return m_qwenCloner->isBusy(); }
+bool Application::isBusy() const { return activeCloner()->isBusy(); }
 
 int Application::voiceCount() const { return m_voices.size(); }
 
 LogModel* Application::logModel() const { return m_logModel; }
+
+QString Application::version() const { return APP_VERSION; }
 
 QVariantList Application::voices() const
 {
@@ -60,20 +74,50 @@ QVariantList Application::voices() const
     return list;
 }
 
+int Application::activeProvider() const
+{
+    return static_cast<int>(m_activeProvider);
+}
+
+bool Application::isCozeMode() const
+{
+    return m_activeProvider == ProviderType::Coze;
+}
+
+void Application::setActiveProvider(int provider)
+{
+    auto p = static_cast<ProviderType>(provider);
+    if (m_activeProvider != p) {
+        m_activeProvider = p;
+        m_logModel->append("INFO", "App",
+            QString("Switched to provider: %1").arg(p == ProviderType::Coze ? "Coze" : "Qwen"));
+        emit activeProviderChanged();
+        emit busyChanged();
+    }
+}
+
+VoiceCloner* Application::activeCloner() const
+{
+    if (m_activeProvider == ProviderType::Coze)
+        return static_cast<VoiceCloner*>(m_cozeCloner);
+    return static_cast<VoiceCloner*>(m_qwenCloner);
+}
+
 void Application::cloneVoice(
     const QString &audioFilePath,
     const QString &targetModel,
     const QString &preferredName,
     const QString &displayName,
     const QString &gender,
-    const QString &language)
+    const QString &language,
+    const QString &text)
 {
     m_pendingDisplayName = displayName;
     m_pendingGender = gender;
     m_logModel->append("INFO", "App",
-        QString("Clone request: model=%1, name=%2, display=%3, gender=%4, lang=%5, file=%6")
-            .arg(targetModel, preferredName, displayName, gender, language, QFileInfo(audioFilePath).fileName()));
-    m_qwenCloner->createVoice(audioFilePath, targetModel, preferredName, language);
+        QString("Clone request: provider=%1, model=%2, name=%3, display=%4, gender=%5, lang=%6, file=%7")
+            .arg(activeCloner()->providerName(), targetModel, preferredName, displayName, gender, language, QFileInfo(audioFilePath).fileName()));
+    activeCloner()->createVoice(audioFilePath, targetModel, preferredName, language, text);
 }
 
 void Application::removeVoice(int index)
@@ -183,13 +227,13 @@ void Application::copyToClipboard(const QString &text)
 void Application::listOnlineVoices()
 {
     m_logModel->append("INFO", "App", "Listing online voices...");
-    m_qwenCloner->listVoices();
+    activeCloner()->listVoices();
 }
 
 void Application::deleteOnlineVoice(const QString &voiceId)
 {
     m_logModel->append("INFO", "App", QString("Deleting online voice: %1").arg(voiceId));
-    m_qwenCloner->deleteVoice(voiceId);
+    activeCloner()->deleteVoice(voiceId);
 }
 
 void Application::onVoiceListReceived(const QVariantList &voices)

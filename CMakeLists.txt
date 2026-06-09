@@ -1,6 +1,14 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(VoiceCloner VERSION 1.0.0 LANGUAGES CXX)
+# Read version from single source of truth
+file(READ "${CMAKE_SOURCE_DIR}/VERSION.txt" APP_VERSION_RAW)
+string(STRIP "${APP_VERSION_RAW}" APP_VERSION)
+string(REPLACE "." ";" VERSION_PARTS "${APP_VERSION}")
+list(GET VERSION_PARTS 0 APP_VERSION_MAJOR)
+list(GET VERSION_PARTS 1 APP_VERSION_MINOR)
+list(GET VERSION_PARTS 2 APP_VERSION_PATCH)
+
+project(VoiceCloner VERSION ${APP_VERSION} LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -17,12 +25,19 @@ find_package(Qt6 REQUIRED COMPONENTS Core Quick Qml Network)
 
 qt_standard_project_setup(REQUIRES 6.5)
 
+# Generate version.h from template
+configure_file(
+    "${CMAKE_SOURCE_DIR}/version.h.in"
+    "${CMAKE_BINARY_DIR}/generated/version.h"
+)
+
 set(SOURCES
     src/main.cpp
     src/app/Application.cpp
     src/app/Config.cpp
     src/core/VoiceRecord.cpp
     src/core/QwenVoiceCloner.cpp
+    src/core/CozeVoiceCloner.cpp
     src/core/AudioEncoder.cpp
     src/core/LogModel.cpp
     src/network/HttpClient.cpp
@@ -34,6 +49,7 @@ set(HEADERS
     src/core/VoiceCloner.h
     src/core/VoiceRecord.h
     src/core/QwenVoiceCloner.h
+    src/core/CozeVoiceCloner.h
     src/core/AudioEncoder.h
     src/core/LogModel.h
     src/network/HttpClient.h
@@ -71,6 +87,7 @@ target_include_directories(${PROJECT_NAME} PRIVATE
     ${CMAKE_SOURCE_DIR}
     ${CMAKE_SOURCE_DIR}/include
     ${CMAKE_SOURCE_DIR}/src
+    ${CMAKE_BINARY_DIR}/generated
 )
 
 if(WIN32)
@@ -91,3 +108,7 @@ if(WIN32)
         COMMAND "${CMAKE_COMMAND}" -E echo "  windeployqt --qmldir ${CMAKE_BINARY_DIR}/VoiceCloner/qml $<TARGET_FILE:${PROJECT_NAME}>"
     )
 endif()
+
+# Generate installer version include file from VERSION.txt
+file(WRITE "${CMAKE_BINARY_DIR}/app_version.iss.inc"
+     "#define MyAppVersion \"${APP_VERSION}\"\n")

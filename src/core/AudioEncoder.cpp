@@ -27,6 +27,8 @@ QString AudioEncoder::detectMimeType(const QString &filePath) const
     if (suffix == "mp3") return "audio/mpeg";
     if (suffix == "m4a") return "audio/mp4";
     if (suffix == "ogg") return "audio/ogg";
+    if (suffix == "aac") return "audio/aac";
+    if (suffix == "pcm") return "audio/pcm";
     if (suffix == "flac") return "audio/flac";
     return "audio/mpeg";
 }
@@ -39,10 +41,10 @@ bool AudioEncoder::validateAudioFile(const QString &filePath, QString &errorOut)
         return false;
     }
 
-    QStringList validExtensions = {"wav", "mp3", "m4a"};
+    QStringList validExtensions = {"wav", "mp3", "m4a", "ogg", "aac", "pcm"};
     QString suffix = info.suffix().toLower();
     if (!validExtensions.contains(suffix)) {
-        errorOut = QString("Unsupported format: .%1. Use WAV, MP3, or M4A").arg(suffix);
+        errorOut = QString("Unsupported format: .%1. Use WAV, MP3, M4A, OGG, AAC, or PCM").arg(suffix);
         return false;
     }
 
@@ -57,4 +59,16 @@ bool AudioEncoder::validateAudioFile(const QString &filePath, QString &errorOut)
     }
 
     return true;
+}
+
+QString AudioEncoder::cozeAudioFormat(const QString &filePath) const
+{
+    QString suffix = QFileInfo(filePath).suffix().toLower();
+    if (suffix == "wav") return "wav";
+    if (suffix == "mp3") return "mp3";
+    if (suffix == "ogg") return "ogg";
+    if (suffix == "m4a") return "m4a";
+    if (suffix == "aac") return "aac";
+    if (suffix == "pcm") return "pcm";
+    return "mp3";
 }

@@ -22,7 +22,8 @@ public:
         const QString &audioFilePath,
         const QString &targetModel,
         const QString &preferredName,
-        const QString &language
+        const QString &language,
+        const QString &text = {}
     ) = 0;
 
     Q_INVOKABLE virtual void listVoices() = 0;

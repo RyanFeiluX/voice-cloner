@@ -5,8 +5,10 @@
 #include <QList>
 #include "src/core/VoiceRecord.h"
 #include "src/core/QwenVoiceCloner.h"
+#include "src/core/CozeVoiceCloner.h"
 #include "src/core/LogModel.h"
 #include "src/app/Config.h"
+#include "version.h"
 
 class Application : public QObject {
     Q_OBJECT
@@ -14,6 +16,9 @@ class Application : public QObject {
     Q_PROPERTY(int voiceCount READ voiceCount NOTIFY voiceCountChanged)
     Q_PROPERTY(LogModel* logModel READ logModel CONSTANT)
     Q_PROPERTY(QVariantList voices READ voices NOTIFY voiceCountChanged)
+    Q_PROPERTY(int activeProvider READ activeProvider WRITE setActiveProvider NOTIFY activeProviderChanged)
+    Q_PROPERTY(bool isCozeMode READ isCozeMode NOTIFY activeProviderChanged)
+    Q_PROPERTY(QString version READ version CONSTANT)
 
 public:
     explicit Application(QObject *parent = nullptr);
@@ -25,6 +30,11 @@ public:
     int voiceCount() const;
     LogModel* logModel() const;
     QVariantList voices() const;
+    int activeProvider() const;
+    bool isCozeMode() const;
+    QString version() const;
+
+    Q_INVOKABLE void setActiveProvider(int provider);
 
     Q_INVOKABLE void cloneVoice(
         const QString &audioFilePath,
@@ -32,7 +42,8 @@ public:
         const QString &preferredName,
         const QString &displayName,
         const QString &gender,
-        const QString &language
+        const QString &language,
+        const QString &text = {}
     );
 
     Q_INVOKABLE void removeVoice(int index);
@@ -49,6 +60,7 @@ signals:
     void cloneError(const QString &message);
     void onlineVoiceListReceived(const QVariantList &voices);
     void onlineVoiceDeleted(const QString &voiceId, bool success, const QString &errorMessage);
+    void activeProviderChanged();
 
 private slots:
     void onVoiceCreated(const CloneResult &result);
@@ -59,11 +71,14 @@ private slots:
 private:
     void loadVoices();
     void saveVoices();
+    VoiceCloner* activeCloner() const;
 
     Config *m_config;
     QwenVoiceCloner *m_qwenCloner;
+    CozeVoiceCloner *m_cozeCloner;
     LogModel *m_logModel;
     QList<VoiceRecord *> m_voices;
     QString m_pendingDisplayName;
     QString m_pendingGender;
+    ProviderType m_activeProvider = ProviderType::Qwen;
 };

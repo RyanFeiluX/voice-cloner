@@ -24,6 +24,17 @@ void Config::setApiKey(const QString &key)
     }
 }
 
+QString Config::cozeApiKey() const { return m_cozeApiKey; }
+
+void Config::setCozeApiKey(const QString &key)
+{
+    if (m_cozeApiKey != key) {
+        m_cozeApiKey = key;
+        save();
+        emit cozeApiKeyChanged();
+    }
+}
+
 Region Config::region() const { return m_region; }
 
 void Config::setRegion(Region region)
@@ -60,6 +71,7 @@ QString Config::regionBaseUrl() const
 void Config::load()
 {
     m_apiKey = m_settings->value("api/key").toString();
+    m_cozeApiKey = m_settings->value("coze/key").toString();
     m_region = static_cast<Region>(m_settings->value("api/region", 0).toInt());
     m_language = m_settings->value("api/language", "zh").toString();
 }
@@ -67,6 +79,7 @@ void Config::load()
 void Config::save()
 {
     m_settings->setValue("api/key", m_apiKey);
+    m_settings->setValue("coze/key", m_cozeApiKey);
     m_settings->setValue("api/region", static_cast<int>(m_region));
     m_settings->setValue("api/language", m_language);
     m_settings->sync();

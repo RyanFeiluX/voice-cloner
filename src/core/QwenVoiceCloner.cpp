@@ -38,7 +38,8 @@ void QwenVoiceCloner::createVoice(
     const QString &audioFilePath,
     const QString &targetModel,
     const QString &preferredName,
-    const QString &language)
+    const QString &language,
+    const QString &text)
 {
     if (m_busy) {
         emit error("Already processing a request");

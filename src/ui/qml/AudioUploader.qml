@@ -10,6 +10,7 @@ ColumnLayout {
     property alias preferredName: nameField.text
     property alias displayName: displayNameField.text
     property alias gender: genderCombo.currentText
+    property alias transcriptText: textField.text
 
     RowLayout {
         Layout.fillWidth: true
@@ -73,6 +74,23 @@ ColumnLayout {
         }
     }
 
+    RowLayout {
+        Layout.fillWidth: true
+        visible: app.isCozeMode
+        spacing: 8
+
+        Label {
+            text: "Transcript:"
+            Layout.preferredWidth: 80
+        }
+
+        TextField {
+            id: textField
+            Layout.fillWidth: true
+            placeholderText: "Optional: text spoken in the audio (for validation)"
+        }
+    }
+
     Label {
         id: audioInfo
         text: root.selectedFilePath ? "Selected: " + root.selectedFilePath.split("/").pop() : ""
@@ -90,7 +108,7 @@ ColumnLayout {
     FileDialog {
         id: fileDialog
         title: "Select Audio File"
-        nameFilters: ["Audio files (*.wav *.mp3 *.m4a)", "All files (*)"]
+        nameFilters: ["Audio files (*.wav *.mp3 *.m4a *.ogg *.aac *.pcm)", "All files (*)"]
         onAccepted: {
             var path = selectedFile.toString()
             if (Qt.platform.os === "windows") {
