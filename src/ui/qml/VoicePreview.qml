@@ -9,6 +9,7 @@ RowLayout {
     property string audioUrl: ""
     property string voiceId: ""
     property string previewText: ""
+    property bool _pendingPlay: false
 
     signal previewRequested(string voiceId, string text, string model)
 
@@ -30,6 +31,7 @@ RowLayout {
                     audioPlayer.play()
                 }
             } else {
+                root._pendingPlay = true
                 root.previewRequested(root.voiceId, root.previewText, "")
             }
         }
@@ -71,6 +73,11 @@ RowLayout {
         function onAudioUrlChanged() {
             if (audioPlayer.playing)
                 audioPlayer.stop()
+            if (root._pendingPlay && audioUrl.length > 0) {
+                root._pendingPlay = false
+                audioPlayer.source = audioUrl
+                audioPlayer.play()
+            }
         }
     }
 }
