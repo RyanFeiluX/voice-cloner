@@ -25,6 +25,8 @@ struct CloneResult {
     QString displayName;
     QString gender;
     QString errorMessage;
+    QString previewAudioUrl;
+    QString previewAudioData;
 };
 
 Q_DECLARE_METATYPE(CloneResult)

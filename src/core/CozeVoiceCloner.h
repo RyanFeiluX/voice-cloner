@@ -29,6 +29,11 @@ public:
 
     Q_INVOKABLE void listVoices() override;
     Q_INVOKABLE void deleteVoice(const QString &voiceId) override;
+    Q_INVOKABLE void previewVoice(
+        const QString &voiceId,
+        const QString &text,
+        const QString &model
+    ) override;
 
 signals:
     void logMessage(const QString &level, const QString &category, const QString &message);
@@ -37,11 +42,14 @@ private slots:
     void onReplyFinished(QNetworkReply *reply);
 
 private:
+    enum class RequestType { Create, Preview };
+
     static constexpr const char *kBaseUrl = "https://api.coze.cn";
 
     Config *m_config;
     QNetworkAccessManager *m_networkManager;
     bool m_busy = false;
+    RequestType m_pendingRequestType = RequestType::Create;
     QHttpMultiPart *m_pendingMultiPart = nullptr;
     QFile *m_pendingFile = nullptr;
 };

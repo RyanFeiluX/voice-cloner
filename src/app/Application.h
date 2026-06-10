@@ -55,6 +55,7 @@ public:
     Q_INVOKABLE void copyToClipboard(const QString &text);
     Q_INVOKABLE void listOnlineVoices();
     Q_INVOKABLE void deleteOnlineVoice(const QString &voiceId);
+    Q_INVOKABLE void previewVoice(const QString &voiceId, const QString &text, const QString &model);
 
 signals:
     void busyChanged();
@@ -64,12 +65,14 @@ signals:
     void onlineVoiceListReceived(const QVariantList &voices);
     void onlineVoiceDeleted(const QString &voiceId, bool success, const QString &errorMessage);
     void activeProviderChanged();
+    void previewReady(const QString &audioUrl);
 
 private slots:
     void onVoiceCreated(const CloneResult &result);
     void onCloneError(const QString &message);
     void onVoiceListReceived(const QVariantList &voices);
     void onVoiceDeleted(const QString &voiceId, bool success, const QString &errorMessage);
+    void onPreviewReady(const QString &audioUrl);
 
 private:
     void loadVoices();

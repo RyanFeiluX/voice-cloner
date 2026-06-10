@@ -12,6 +12,7 @@ VoiceRecord::VoiceRecord(const CloneResult &result, QObject *parent)
     , m_displayName(result.displayName)
     , m_gender(result.gender)
     , m_createdAt(QDateTime::currentDateTime().toString(Qt::ISODate))
+    , m_previewAudioUrl(result.previewAudioUrl)
 {}
 
 QString VoiceRecord::voiceId() const { return m_voiceId; }
@@ -22,6 +23,7 @@ QString VoiceRecord::brief() const { return m_brief; }
 QString VoiceRecord::displayName() const { return m_displayName; }
 QString VoiceRecord::gender() const { return m_gender; }
 QString VoiceRecord::createdAt() const { return m_createdAt; }
+QString VoiceRecord::previewAudioUrl() const { return m_previewAudioUrl; }
 
 QJsonObject VoiceRecord::toJson() const
 {
@@ -33,7 +35,8 @@ QJsonObject VoiceRecord::toJson() const
         {"brief", m_brief},
         {"displayName", m_displayName},
         {"gender", m_gender},
-        {"createdAt", m_createdAt}
+        {"createdAt", m_createdAt},
+        {"previewAudioUrl", m_previewAudioUrl}
     };
 }
 
@@ -48,5 +51,6 @@ VoiceRecord *VoiceRecord::fromJson(const QJsonObject &obj, QObject *parent)
     record->m_displayName = obj["displayName"].toString();
     record->m_gender = obj["gender"].toString();
     record->m_createdAt = obj["createdAt"].toString();
+    record->m_previewAudioUrl = obj["previewAudioUrl"].toString();
     return record;
 }

@@ -29,6 +29,11 @@ public:
 
     Q_INVOKABLE void listVoices() override;
     Q_INVOKABLE void deleteVoice(const QString &voiceId) override;
+    Q_INVOKABLE void previewVoice(
+        const QString &voiceId,
+        const QString &text,
+        const QString &model
+    ) override;
 
 signals:
     void logMessage(const QString &level, const QString &category, const QString &message);
@@ -37,7 +42,7 @@ private slots:
     void onReplyFinished(QNetworkReply *reply);
 
 private:
-    enum class RequestType { Create, List, Delete };
+    enum class RequestType { Create, List, Delete, Preview };
 
     QString baseUrl() const;
     QString buildPayload(
@@ -52,6 +57,8 @@ private:
     bool m_busy = false;
     QString m_pendingTargetModel;
     QString m_pendingDeleteVoiceId;
+    QString m_pendingPreviewVoiceId;
+    QString m_pendingPreviewModel;
     RequestType m_pendingRequestType = RequestType::Create;
     int m_pendingListPageIndex = 0;
     QVariantList m_pendingListAllVoices;

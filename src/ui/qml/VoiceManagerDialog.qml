@@ -22,7 +22,8 @@ Dialog {
                     targetModel: voices[i].target_model || "",
                     lang: voices[i].language || "",
                     createTime: voices[i].gmt_create || "",
-                    modifiedTime: voices[i].gmt_modified || ""
+                    modifiedTime: voices[i].gmt_modified || "",
+                    previewAudioUrl: ""
                 })
             }
             loadingLabel.visible = false
@@ -42,7 +43,15 @@ Dialog {
                 deleteErrorTimer.start()
             }
         }
+        function onPreviewReady(url) {
+            if (root._pendingPreviewIndex >= 0 && root._pendingPreviewIndex < onlineModel.count) {
+                onlineModel.setProperty(root._pendingPreviewIndex, "previewAudioUrl", url)
+            }
+            root._pendingPreviewIndex = -1
+        }
     }
+
+    property int _pendingPreviewIndex: -1
 
     ListModel {
         id: onlineModel
@@ -177,6 +186,15 @@ Dialog {
                                     anchors.fill: parent
                                     cursorShape: Qt.PointingHandCursor
                                     onClicked: app.copyToClipboard(voiceId)
+                                }
+                            }
+
+                            VoicePreview {
+                                audioUrl: modelData.previewAudioUrl || ""
+                                voiceId: modelData.voiceId || ""
+                                onPreviewRequested: {
+                                    root._pendingPreviewIndex = index
+                                    app.previewVoice(voiceId, "", modelData.targetModel || "")
                                 }
                             }
 

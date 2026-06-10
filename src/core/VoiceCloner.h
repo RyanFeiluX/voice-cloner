@@ -28,11 +28,17 @@ public:
 
     Q_INVOKABLE virtual void listVoices() = 0;
     Q_INVOKABLE virtual void deleteVoice(const QString &voiceId) = 0;
+    Q_INVOKABLE virtual void previewVoice(
+        const QString &voiceId,
+        const QString &text,
+        const QString &model
+    ) = 0;
 
 signals:
     void busyChanged();
     void voiceCreated(const CloneResult &result);
     void voiceListReceived(const QVariantList &voices);
     void voiceDeleted(const QString &voiceId, bool success, const QString &errorMessage);
+    void previewReady(const QString &audioUrl);
     void error(const QString &message);
 };

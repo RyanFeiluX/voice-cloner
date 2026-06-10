@@ -21,7 +21,7 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release)
 endif()
 
-find_package(Qt6 REQUIRED COMPONENTS Core Quick Qml Network LinguistTools)
+find_package(Qt6 REQUIRED COMPONENTS Core Quick Qml Network Multimedia LinguistTools)
 
 qt_standard_project_setup(REQUIRES 6.5)
 
@@ -66,6 +66,7 @@ set(QML_FILES
     src/ui/qml/ResultPopup.qml
     src/ui/qml/LogPanel.qml
     src/ui/qml/VoiceManagerDialog.qml
+    src/ui/qml/VoicePreview.qml
 )
 
 qt_add_executable(${PROJECT_NAME} ${SOURCES} ${HEADERS})
@@ -81,6 +82,7 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
     Qt6::Quick
     Qt6::Qml
     Qt6::Network
+    Qt6::Multimedia
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE

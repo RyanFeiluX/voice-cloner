@@ -159,6 +159,54 @@ void QwenVoiceCloner::deleteVoice(const QString &voiceId)
     m_networkManager->post(request, QJsonDocument(payload).toJson(QJsonDocument::Compact));
 }
 
+void QwenVoiceCloner::previewVoice(
+    const QString &voiceId,
+    const QString &text,
+    const QString &model)
+{
+    if (m_busy) {
+        emit error(tr("Already processing a request"));
+        return;
+    }
+
+    QString previewText = text.isEmpty()
+        ? tr("Hello, this is your cloned voice preview.")
+        : text;
+
+    QString targetModel = model.isEmpty()
+        ? "qwen3-tts-flash"
+        : model;
+
+    emit logMessage("INFO", "HTTP", tr("--- DashScope Voice Preview ---"));
+    emit logMessage("SEND", "HTTP", QString("voice: %1, model: %2, text: %3")
+        .arg(voiceId, targetModel, previewText.left(50)));
+
+    QString urlStr = baseUrl() + "/services/aigc/multimodal-generation/generation";
+    QUrl url(urlStr);
+    QNetworkRequest request{url};
+    request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
+    request.setRawHeader("Authorization", "Bearer " + m_config->apiKey().toUtf8());
+
+    QJsonObject audio;
+    audio["voice"] = voiceId;
+
+    QJsonObject input;
+    input["text"] = previewText;
+
+    QJsonObject payload;
+    payload["model"] = targetModel;
+    payload["input"] = input;
+
+    m_busy = true;
+    m_pendingRequestType = RequestType::Preview;
+    m_pendingPreviewVoiceId = voiceId;
+    m_pendingPreviewModel = targetModel;
+    emit busyChanged();
+
+    emit logMessage("SEND", "HTTP", QString("POST %1 (TTS preview)").arg(urlStr));
+    m_networkManager->post(request, QJsonDocument(payload).toJson(QJsonDocument::Compact));
+}
+
 void QwenVoiceCloner::onReplyFinished(QNetworkReply *reply)
 {
     m_busy = false;
@@ -268,6 +316,46 @@ void QwenVoiceCloner::onReplyFinished(QNetworkReply *reply)
         emit logMessage("OK", "HTTP", tr("Deleted voice: %1").arg(deletedId));
         emit voiceDeleted(deletedId, true, "");
         reply->deleteLater();
+        return;
+    }
+
+    if (m_pendingRequestType == RequestType::Preview) {
+        if (reply->error() != QNetworkReply::NoError) {
+            QString errMsg = reply->errorString();
+            QJsonDocument doc = QJsonDocument::fromJson(responseData);
+            if (doc.isObject()) {
+                QJsonObject obj = doc.object();
+                if (obj.contains("message"))
+                    errMsg = obj["message"].toString();
+                if (obj.contains("code"))
+                    errMsg += " [" + obj["code"].toString() + "]";
+            }
+            emit logMessage("ERROR", "HTTP", tr("Preview failed: ") + errMsg);
+            emit error(errMsg);
+            reply->deleteLater();
+            return;
+        }
+
+        QJsonDocument doc = QJsonDocument::fromJson(responseData);
+        QJsonObject obj = doc.object();
+        QJsonObject output = obj["output"].toObject();
+
+        QString audioUrl;
+        if (output.contains("audio")) {
+            QJsonObject audio = output["audio"].toObject();
+            audioUrl = audio["url"].toString();
+        }
+
+        if (audioUrl.isEmpty()) {
+            emit logMessage("ERROR", "HTTP", tr("No audio URL in preview response"));
+            emit error(tr("No audio URL in preview response"));
+            reply->deleteLater();
+            return;
+        }
+
+        emit logMessage("OK", "HTTP", tr("Preview audio URL: %1").arg(audioUrl));
+        reply->deleteLater();
+        emit previewReady(audioUrl);
         return;
     }
 

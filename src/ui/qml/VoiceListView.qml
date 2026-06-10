@@ -8,6 +8,21 @@ ListView {
     model: app.voices
     spacing: 2
 
+    Connections {
+        target: app
+        function onPreviewReady(url) {
+            if (root._pendingPreviewIndex >= 0 && root._pendingPreviewIndex < root.count) {
+                var item = root.model[root._pendingPreviewIndex]
+                if (item) {
+                    root.model[root._pendingPreviewIndex].previewAudioUrl = url
+                }
+            }
+            root._pendingPreviewIndex = -1
+        }
+    }
+
+    property int _pendingPreviewIndex: -1
+
     delegate: Rectangle {
         width: root.width
         height: 64
@@ -67,6 +82,15 @@ ListView {
                     font.family: "Consolas"
                     elide: Text.ElideRight
                     Layout.fillWidth: true
+                }
+            }
+
+            VoicePreview {
+                audioUrl: modelData.previewAudioUrl || ""
+                voiceId: modelData.voiceId || ""
+                onPreviewRequested: {
+                    root._pendingPreviewIndex = index
+                    app.previewVoice(voiceId, "", modelData.model || "")
                 }
             }
 

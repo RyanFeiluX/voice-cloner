@@ -20,6 +20,7 @@ Application::Application(QObject *parent)
     connect(m_qwenCloner, &VoiceCloner::error, this, &Application::onCloneError);
     connect(m_qwenCloner, &VoiceCloner::voiceListReceived, this, &Application::onVoiceListReceived);
     connect(m_qwenCloner, &VoiceCloner::voiceDeleted, this, &Application::onVoiceDeleted);
+    connect(m_qwenCloner, &VoiceCloner::previewReady, this, &Application::onPreviewReady);
 
     connect(m_qwenCloner, &QwenVoiceCloner::logMessage,
             this, [this](const QString &level, const QString &cat, const QString &msg) {
@@ -30,6 +31,7 @@ Application::Application(QObject *parent)
     connect(m_cozeCloner, &VoiceCloner::error, this, &Application::onCloneError);
     connect(m_cozeCloner, &VoiceCloner::voiceListReceived, this, &Application::onVoiceListReceived);
     connect(m_cozeCloner, &VoiceCloner::voiceDeleted, this, &Application::onVoiceDeleted);
+    connect(m_cozeCloner, &VoiceCloner::previewReady, this, &Application::onPreviewReady);
 
     connect(m_cozeCloner, &CozeVoiceCloner::logMessage,
             this, [this](const QString &level, const QString &cat, const QString &msg) {
@@ -110,6 +112,7 @@ QVariantList Application::voices() const
         map["displayName"] = record->displayName();
         map["gender"] = record->gender();
         map["createdAt"] = record->createdAt();
+        map["previewAudioUrl"] = record->previewAudioUrl();
         list.append(map);
     }
     return list;
@@ -275,6 +278,18 @@ void Application::deleteOnlineVoice(const QString &voiceId)
 {
     m_logModel->append("INFO", "App", tr("Deleting online voice: %1").arg(voiceId));
     activeCloner()->deleteVoice(voiceId);
+}
+
+void Application::previewVoice(const QString &voiceId, const QString &text, const QString &model)
+{
+    m_logModel->append("INFO", "App", tr("Preview request: voice=%1, model=%2").arg(voiceId, model));
+    activeCloner()->previewVoice(voiceId, text, model);
+}
+
+void Application::onPreviewReady(const QString &audioUrl)
+{
+    m_logModel->append("OK", "App", tr("Preview ready: %1").arg(audioUrl));
+    emit previewReady(audioUrl);
 }
 
 void Application::onVoiceListReceived(const QVariantList &voices)

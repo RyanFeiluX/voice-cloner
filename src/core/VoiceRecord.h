@@ -16,6 +16,7 @@ class VoiceRecord : public QObject {
     Q_PROPERTY(QString displayName READ displayName CONSTANT)
     Q_PROPERTY(QString gender READ gender CONSTANT)
     Q_PROPERTY(QString createdAt READ createdAt CONSTANT)
+    Q_PROPERTY(QString previewAudioUrl READ previewAudioUrl CONSTANT)
 
 public:
     explicit VoiceRecord(QObject *parent = nullptr);
@@ -29,6 +30,7 @@ public:
     QString displayName() const;
     QString gender() const;
     QString createdAt() const;
+    QString previewAudioUrl() const;
 
     QJsonObject toJson() const;
     static VoiceRecord *fromJson(const QJsonObject &obj, QObject *parent = nullptr);
@@ -42,4 +44,5 @@ private:
     QString m_displayName;
     QString m_gender;
     QString m_createdAt;
+    QString m_previewAudioUrl;
 };

@@ -123,6 +123,7 @@ void CozeVoiceCloner::createVoice(
     m_busy = true;
     m_pendingMultiPart = multiPart;
     m_pendingFile = file;
+    m_pendingRequestType = RequestType::Create;
     emit busyChanged();
 
     emit logMessage("SEND", "HTTP", QString("POST %1").arg(urlStr));
@@ -179,6 +180,49 @@ void CozeVoiceCloner::onReplyFinished(QNetworkReply *reply)
     emit logMessage("RECV", "HTTP", QString("HTTP %1 (%2 bytes)")
         .arg(httpStatus).arg(responseData.size()));
 
+    if (m_pendingRequestType == RequestType::Preview) {
+        if (reply->error() != QNetworkReply::NoError) {
+            QString errMsg = reply->errorString();
+            QJsonDocument doc = QJsonDocument::fromJson(responseData);
+            if (doc.isObject()) {
+                QJsonObject obj = doc.object();
+                if (obj.contains("msg"))
+                    errMsg = obj["msg"].toString();
+                if (obj.contains("code"))
+                    errMsg += " [code=" + QString::number(obj["code"].toInt()) + "]";
+            }
+            emit logMessage("ERROR", "HTTP", tr("Preview failed: ") + errMsg);
+            emit error(errMsg);
+            reply->deleteLater();
+            return;
+        }
+
+        QJsonDocument doc = QJsonDocument::fromJson(responseData);
+        QJsonObject obj = doc.object();
+        int code = obj["code"].toInt();
+
+        if (code != 0) {
+            QString errMsg = obj["msg"].toString();
+            if (errMsg.isEmpty())
+                errMsg = "Coze API error (code=" + QString::number(code) + ")";
+            emit logMessage("ERROR", "HTTP", tr("Preview failed: ") + errMsg);
+            emit error(errMsg);
+            reply->deleteLater();
+            return;
+        }
+
+        QJsonObject data = obj["data"].toObject();
+        QString audioUrl = data["audio_url"].toString();
+        if (audioUrl.isEmpty())
+            audioUrl = data["url"].toString();
+
+        emit logMessage("OK", "HTTP", tr("Preview audio URL: %1").arg(audioUrl));
+        reply->deleteLater();
+        emit previewReady(audioUrl);
+        return;
+    }
+
+    // Create request
     CloneResult result;
     result.provider = "Coze";
 
@@ -231,10 +275,60 @@ void CozeVoiceCloner::onReplyFinished(QNetworkReply *reply)
     result.voiceId = QString::number(data["voice_id"].toVariant().toLongLong());
     result.brief = tr("Created via Coze");
 
+    QString previewUrl = data["audio_url"].toString();
+    if (previewUrl.isEmpty())
+        previewUrl = data["url"].toString();
+    result.previewAudioUrl = previewUrl;
+
     emit logMessage("RECV", "HTTP", QString("Response body:\n%1")
         .arg(QString::fromUtf8(doc.toJson(QJsonDocument::Indented))));
     emit logMessage("OK", "HTTP", tr("Voice ID: %1").arg(result.voiceId));
+    if (!result.previewAudioUrl.isEmpty())
+        emit logMessage("OK", "HTTP", tr("Preview audio: %1").arg(result.previewAudioUrl));
 
     reply->deleteLater();
     emit voiceCreated(result);
+}
+
+void CozeVoiceCloner::previewVoice(
+    const QString &voiceId,
+    const QString &text,
+    const QString &model)
+{
+    Q_UNUSED(model);
+
+    if (m_busy) {
+        emit error(tr("Already processing a request"));
+        return;
+    }
+
+    QString apiKey = m_config->cozeApiKey();
+    if (apiKey.isEmpty()) {
+        emit error(tr("Coze API key not configured"));
+        return;
+    }
+
+    QString previewText = text.isEmpty()
+        ? tr("Hello, this is your cloned voice preview.")
+        : text;
+
+    emit logMessage("INFO", "HTTP", tr("--- Coze Voice Preview ---"));
+    emit logMessage("SEND", "HTTP", QString("voice_id: %1, text: %2").arg(voiceId, previewText.left(50)));
+
+    QJsonObject payload;
+    payload["voice_id"] = voiceId;
+    payload["text"] = previewText;
+    payload["response_format"] = "mp3";
+
+    QString urlStr = QString(kBaseUrl) + "/v1/audio/speech";
+    QUrl url(urlStr);
+    QNetworkRequest request{url};
+    request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
+    request.setRawHeader("Authorization", "Bearer " + apiKey.toUtf8());
+
+    m_busy = true;
+    m_pendingRequestType = RequestType::Preview;
+    emit busyChanged();
+
+    m_networkManager->post(request, QJsonDocument(payload).toJson(QJsonDocument::Compact));
 }
