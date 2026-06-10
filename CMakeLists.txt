@@ -109,9 +109,29 @@ install(TARGETS ${PROJECT_NAME}
 )
 
 if(WIN32)
+    # Derive Qt installation prefix from Qt6 cmake config path
+    get_filename_component(QT_INSTALL_PREFIX "${Qt6_DIR}/../../.." ABSOLUTE)
+
     add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
         COMMAND "${CMAKE_COMMAND}" -E echo "Run windeployqt to package Qt DLLs:"
         COMMAND "${CMAKE_COMMAND}" -E echo "  windeployqt --qmldir ${CMAKE_BINARY_DIR}/VoiceCloner/qml $<TARGET_FILE:${PROJECT_NAME}>"
+    )
+    # Copy missing QtMultimedia QML plugin (windeployqt misses it due to qmlimportscanner issue)
+    add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+        COMMAND "${CMAKE_COMMAND}" -E copy_directory
+            "${QT_INSTALL_PREFIX}/qml/QtMultimedia"
+            "$<TARGET_FILE_DIR:${PROJECT_NAME}>/qml/QtMultimedia"
+    )
+    # Copy multimedia backend plugins
+    add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+        COMMAND "${CMAKE_COMMAND}" -E make_directory
+            "$<TARGET_FILE_DIR:${PROJECT_NAME}>/multimedia"
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+            "${QT_INSTALL_PREFIX}/plugins/multimedia/ffmpegmediaplugin.dll"
+            "$<TARGET_FILE_DIR:${PROJECT_NAME}>/multimedia/ffmpegmediaplugin.dll"
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+            "${QT_INSTALL_PREFIX}/plugins/multimedia/windowsmediaplugin.dll"
+            "$<TARGET_FILE_DIR:${PROJECT_NAME}>/multimedia/windowsmediaplugin.dll"
     )
 endif()
 

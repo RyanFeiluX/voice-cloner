@@ -96,6 +96,9 @@ Source: "..\build_release\bin\tls\*"; DestDir: "{app}\tls"; Flags: ignoreversion
 ; QML modules
 Source: "..\build_release\bin\qml\*"; DestDir: "{app}\qml"; Flags: ignoreversion recursesubdirs
 
+; Multimedia backend plugins
+Source: "..\build_release\bin\multimedia\*"; DestDir: "{app}\multimedia"; Flags: ignoreversion recursesubdirs
+
 ; License files
 Source: "..\LICENSE.LGPLv3"; DestDir: "{app}"; Flags: ignoreversion
 Source: "QtSourceOffer.txt"; DestDir: "{app}"; Flags: ignoreversion

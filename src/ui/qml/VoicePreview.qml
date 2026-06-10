@@ -56,10 +56,11 @@ RowLayout {
         visible: text.length > 0
     }
 
-    Audio {
+    MediaPlayer {
         id: audioPlayer
+        audioOutput: AudioOutput { id: audioOutput }
         onPlaybackStateChanged: {
-            if (playbackState === Audio.StoppedState && error !== Audio.NoError) {
+            if (playbackState === MediaPlayer.StoppedState && error !== MediaPlayer.NoError) {
                 statusLabel.text = qsTr("Playback error")
             }
         }
