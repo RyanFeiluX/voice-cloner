@@ -115,8 +115,11 @@ ListView {
             id: mouseArea
             anchors.fill: parent
             hoverEnabled: true
-            onClicked: itemMenu.popup()
-            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            acceptedButtons: Qt.RightButton
+            onClicked: function(mouse) {
+                if (mouse.button === Qt.RightButton)
+                    itemMenu.popup()
+            }
         }
     }
 

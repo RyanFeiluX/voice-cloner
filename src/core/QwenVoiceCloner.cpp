@@ -187,11 +187,9 @@ void QwenVoiceCloner::previewVoice(
     request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
     request.setRawHeader("Authorization", "Bearer " + m_config->apiKey().toUtf8());
 
-    QJsonObject audio;
-    audio["voice"] = voiceId;
-
     QJsonObject input;
     input["text"] = previewText;
+    input["voice"] = voiceId;
 
     QJsonObject payload;
     payload["model"] = targetModel;
