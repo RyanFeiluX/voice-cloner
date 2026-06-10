@@ -53,6 +53,7 @@ void Application::setInitialTranslator(QTranslator *translator)
 
 void Application::initialize(QQmlApplicationEngine &engine)
 {
+    m_engine = &engine;
     engine.rootContext()->setContextProperty("app", this);
     engine.rootContext()->setContextProperty("config", m_config);
 
@@ -78,6 +79,7 @@ void Application::loadTranslation(const QString &lang)
     if (lang == "en" || lang.isEmpty()) {
         // English is the source language, no .qm needed
         m_config->setUiLanguage(lang);
+        if (m_engine) m_engine->retranslate();
         return;
     }
 
@@ -85,6 +87,7 @@ void Application::loadTranslation(const QString &lang)
     if (m_translator->load("VoiceCloner_" + lang, ":/i18n")) {
         app->installTranslator(m_translator);
         m_config->setUiLanguage(lang);
+        if (m_engine) m_engine->retranslate();
     } else {
         delete m_translator;
         m_translator = nullptr;

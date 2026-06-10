@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.16)
 
 # Read version from single source of truth
+# Auto-reconfigure when VERSION.txt changes
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/VERSION.txt")
 file(READ "${CMAKE_SOURCE_DIR}/VERSION.txt" APP_VERSION_RAW)
 string(STRIP "${APP_VERSION_RAW}" APP_VERSION)
 string(REPLACE "." ";" VERSION_PARTS "${APP_VERSION}")

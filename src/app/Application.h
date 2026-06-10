@@ -89,4 +89,5 @@ private:
     ProviderType m_activeProvider = ProviderType::Qwen;
     QTranslator *m_translator = nullptr;
     QTranslator *m_initialTranslator = nullptr;
+    QQmlApplicationEngine *m_engine = nullptr;
 };
