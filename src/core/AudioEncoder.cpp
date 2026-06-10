@@ -37,24 +37,24 @@ bool AudioEncoder::validateAudioFile(const QString &filePath, QString &errorOut)
 {
     QFileInfo info(filePath);
     if (!info.exists()) {
-        errorOut = "File does not exist";
+        errorOut = QObject::tr("File does not exist");
         return false;
     }
 
     QStringList validExtensions = {"wav", "mp3", "m4a", "ogg", "aac", "pcm"};
     QString suffix = info.suffix().toLower();
     if (!validExtensions.contains(suffix)) {
-        errorOut = QString("Unsupported format: .%1. Use WAV, MP3, M4A, OGG, AAC, or PCM").arg(suffix);
+        errorOut = QObject::tr("Unsupported format: .%1. Use WAV, MP3, M4A, OGG, AAC, or PCM").arg(suffix);
         return false;
     }
 
     if (info.size() > 10 * 1024 * 1024) {
-        errorOut = "File exceeds 10 MB limit";
+        errorOut = QObject::tr("File exceeds 10 MB limit");
         return false;
     }
 
     if (info.size() < 1024) {
-        errorOut = "File is too small (minimum ~1KB)";
+        errorOut = QObject::tr("File is too small (minimum ~1KB)");
         return false;
     }
 

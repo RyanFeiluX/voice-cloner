@@ -41,11 +41,11 @@ void CozeVoiceCloner::createVoice(
     Q_UNUSED(targetModel);
 
     if (m_busy) {
-        emit error("Already processing a request");
+        emit error(tr("Already processing a request"));
         return;
     }
 
-    emit logMessage("INFO", "HTTP", "--- New Coze Voice Cloning Request ---");
+    emit logMessage("INFO", "HTTP", tr("--- New Coze Voice Cloning Request ---"));
 
     AudioEncoder encoder;
     QString validationError;
@@ -58,7 +58,7 @@ void CozeVoiceCloner::createVoice(
     QString apiKey = m_config->cozeApiKey();
     if (apiKey.isEmpty()) {
         emit logMessage("ERROR", "HTTP", "Coze API key not configured");
-        emit error("Coze API key not configured. Go to Settings to add it.");
+        emit error(tr("Coze API key not configured. Go to Settings to add it."));
         return;
     }
 
@@ -66,7 +66,7 @@ void CozeVoiceCloner::createVoice(
     QString audioFormat = encoder.cozeAudioFormat(audioFilePath);
     QString mimeType = encoder.detectMimeType(audioFilePath);
 
-    emit logMessage("INFO", "HTTP", QString("Audio file: %1 (%2, format=%3)")
+    emit logMessage("INFO", "HTTP", tr("Audio file: %1 (%2, format=%3)")
         .arg(fileInfo.fileName())
         .arg(mimeType)
         .arg(audioFormat));
@@ -74,7 +74,7 @@ void CozeVoiceCloner::createVoice(
     QFile *file = new QFile(audioFilePath, this);
     if (!file->open(QIODevice::ReadOnly)) {
         emit logMessage("ERROR", "HTTP", "Failed to open audio file");
-        emit error("Failed to open audio file");
+        emit error(tr("Failed to open audio file"));
         delete file;
         return;
     }
@@ -138,11 +138,11 @@ void CozeVoiceCloner::createVoice(
 void CozeVoiceCloner::listVoices()
 {
     if (m_busy) {
-        emit error("Already processing a request");
+        emit error(tr("Already processing a request"));
         return;
     }
 
-    emit logMessage("INFO", "HTTP", "Coze does not support listing voices via API");
+    emit logMessage("INFO", "HTTP", tr("Coze does not support listing voices via API"));
     emit voiceListReceived({});
 }
 
@@ -151,12 +151,12 @@ void CozeVoiceCloner::deleteVoice(const QString &voiceId)
     Q_UNUSED(voiceId);
 
     if (m_busy) {
-        emit error("Already processing a request");
+        emit error(tr("Already processing a request"));
         return;
     }
 
-    emit logMessage("INFO", "HTTP", "Coze does not support deleting voices via API");
-    emit voiceDeleted(voiceId, false, "Coze API does not support voice deletion");
+    emit logMessage("INFO", "HTTP", tr("Coze does not support deleting voices via API"));
+    emit voiceDeleted(voiceId, false, tr("Coze API does not support voice deletion"));
 }
 
 void CozeVoiceCloner::onReplyFinished(QNetworkReply *reply)
@@ -229,11 +229,11 @@ void CozeVoiceCloner::onReplyFinished(QNetworkReply *reply)
     QJsonObject data = obj["data"].toObject();
     result.success = true;
     result.voiceId = QString::number(data["voice_id"].toVariant().toLongLong());
-    result.brief = "Created via Coze";
+    result.brief = tr("Created via Coze");
 
     emit logMessage("RECV", "HTTP", QString("Response body:\n%1")
         .arg(QString::fromUtf8(doc.toJson(QJsonDocument::Indented))));
-    emit logMessage("OK", "HTTP", QString("Voice ID: %1").arg(result.voiceId));
+    emit logMessage("OK", "HTTP", tr("Voice ID: %1").arg(result.voiceId));
 
     reply->deleteLater();
     emit voiceCreated(result);

@@ -14,33 +14,33 @@ ColumnLayout {
 
     property var langCodes: ["zh", "en", "de", "it", "pt", "es", "ja", "ko", "fr", "ru"]
     property var langNames: [
-        "Chinese (zh)", "English (en)", "German (de)", "Italian (it)",
-        "Portuguese (pt)", "Spanish (es)", "Japanese (ja)", "Korean (ko)",
-        "French (fr)", "Russian (ru)"
+        qsTr("Chinese (zh)"), qsTr("English (en)"), qsTr("German (de)"), qsTr("Italian (it)"),
+        qsTr("Portuguese (pt)"), qsTr("Spanish (es)"), qsTr("Japanese (ja)"), qsTr("Korean (ko)"),
+        qsTr("French (fr)"), qsTr("Russian (ru)")
     ]
 
     property var cozeLangCodes: ["zh", "en", "ja", "es", "id", "pt"]
     property var cozeLangNames: [
-        "Chinese (zh)", "English (en)", "Japanese (ja)",
-        "Spanish (es)", "Indonesian (id)", "Portuguese (pt)"
+        qsTr("Chinese (zh)"), qsTr("English (en)"), qsTr("Japanese (ja)"),
+        qsTr("Spanish (es)"), qsTr("Indonesian (id)"), qsTr("Portuguese (pt)")
     ]
 
     GridLayout {
         columns: 2
         Layout.fillWidth: true
 
-        Label { text: "Provider:" }
+        Label { text: qsTr("Provider:") }
         ComboBox {
             id: providerCombo
             Layout.fillWidth: true
-            model: ["Qwen (DashScope)", "Coze"]
+            model: [qsTr("Qwen (DashScope)"), qsTr("Coze")]
             onCurrentIndexChanged: {
                 app.activeProvider = currentIndex
             }
         }
 
         Label {
-            text: "Model:"
+            text: qsTr("Model:")
             visible: providerCombo.currentIndex === 0
         }
         ComboBox {
@@ -48,15 +48,15 @@ ColumnLayout {
             Layout.fillWidth: true
             visible: providerCombo.currentIndex === 0
             model: [
-                "qwen3-tts-vc-2026-01-22",
-                "qwen3-tts-vc-realtime-2026-01-15",
-                "qwen3-tts-vc-realtime-2025-11-27",
-                "qwen3.5-omni-plus-realtime",
-                "qwen3.5-omni-flash-realtime"
+                qsTr("qwen3-tts-vc-2026-01-22"),
+                qsTr("qwen3-tts-vc-realtime-2026-01-15"),
+                qsTr("qwen3-tts-vc-realtime-2025-11-27"),
+                qsTr("qwen3.5-omni-plus-realtime"),
+                qsTr("qwen3.5-omni-flash-realtime")
             ]
         }
 
-        Label { text: "Language:" }
+        Label { text: qsTr("Language:") }
         ComboBox {
             id: langCombo
             Layout.fillWidth: true
@@ -71,7 +71,7 @@ ColumnLayout {
         }
 
         Label {
-            text: "Region:"
+            text: qsTr("Region:")
             visible: providerCombo.currentIndex === 0
         }
         ComboBox {
@@ -79,8 +79,8 @@ ColumnLayout {
             Layout.fillWidth: true
             visible: providerCombo.currentIndex === 0
             model: [
-                { text: "Beijing (China Mainland)", value: 0 },
-                { text: "Singapore (International)", value: 1 }
+                { text: qsTr("Beijing (China Mainland)"), value: 0 },
+                { text: qsTr("Singapore (International)"), value: 1 }
             ]
             textRole: "text"
             currentIndex: config.region

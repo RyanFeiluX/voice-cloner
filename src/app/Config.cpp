@@ -57,6 +57,17 @@ void Config::setLanguage(const QString &lang)
     }
 }
 
+QString Config::uiLanguage() const { return m_uiLanguage; }
+
+void Config::setUiLanguage(const QString &lang)
+{
+    if (m_uiLanguage != lang) {
+        m_uiLanguage = lang;
+        save();
+        emit uiLanguageChanged();
+    }
+}
+
 QString Config::regionBaseUrl() const
 {
     switch (m_region) {
@@ -74,6 +85,7 @@ void Config::load()
     m_cozeApiKey = m_settings->value("coze/key").toString();
     m_region = static_cast<Region>(m_settings->value("api/region", 0).toInt());
     m_language = m_settings->value("api/language", "zh").toString();
+    m_uiLanguage = m_settings->value("ui/language", "").toString();
 }
 
 void Config::save()
@@ -82,5 +94,6 @@ void Config::save()
     m_settings->setValue("coze/key", m_cozeApiKey);
     m_settings->setValue("api/region", static_cast<int>(m_region));
     m_settings->setValue("api/language", m_language);
+    m_settings->setValue("ui/language", m_uiLanguage);
     m_settings->sync();
 }

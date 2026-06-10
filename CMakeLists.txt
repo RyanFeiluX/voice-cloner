@@ -21,7 +21,7 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release)
 endif()
 
-find_package(Qt6 REQUIRED COMPONENTS Core Quick Qml Network)
+find_package(Qt6 REQUIRED COMPONENTS Core Quick Qml Network LinguistTools)
 
 qt_standard_project_setup(REQUIRES 6.5)
 
@@ -112,3 +112,13 @@ endif()
 # Generate installer version include file from VERSION.txt
 file(WRITE "${CMAKE_BINARY_DIR}/app_version.iss.inc"
      "#define MyAppVersion \"${APP_VERSION}\"\n")
+
+# Translations
+set(TS_FILES
+    ${CMAKE_SOURCE_DIR}/translations/VoiceCloner_en.ts
+    ${CMAKE_SOURCE_DIR}/translations/VoiceCloner_zh.ts
+)
+qt_add_translations(${PROJECT_NAME}
+    TS_FILES ${TS_FILES}
+    SOURCES ${SOURCES} ${HEADERS} ${QML_FILES}
+)

@@ -17,14 +17,14 @@ ColumnLayout {
 
         Label {
             id: filePathLabel
-            text: root.selectedFilePath ? root.selectedFilePath.split("/").pop() : "No file selected"
+            text: root.selectedFilePath ? root.selectedFilePath.split("/").pop() : qsTr("No file selected")
             elide: Text.ElideMiddle
             Layout.fillWidth: true
             color: "#666"
         }
 
         Button {
-            text: "Browse..."
+            text: qsTr("Browse...")
             onClicked: fileDialog.open()
         }
     }
@@ -33,12 +33,12 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: 8
 
-        Label { text: "Preferred Name:" }
+        Label { text: qsTr("Preferred Name:") }
 
         TextField {
             id: nameField
             Layout.fillWidth: true
-            placeholderText: "e.g. guanyu"
+            placeholderText: qsTr("e.g. guanyu")
             text: "myvoice"
             validator: RegularExpressionValidator { regularExpression: /^[a-zA-Z0-9_]{1,16}$/ }
         }
@@ -49,12 +49,12 @@ ColumnLayout {
             color: "#ccc"
         }
 
-        Label { text: "Display Name:" }
+        Label { text: qsTr("Display Name:") }
 
         TextField {
             id: displayNameField
             Layout.fillWidth: true
-            placeholderText: "e.g. Guan Yu Voice"
+            placeholderText: qsTr("e.g. Guan Yu Voice")
             text: "myvoice"
         }
 
@@ -64,12 +64,12 @@ ColumnLayout {
             color: "#ccc"
         }
 
-        Label { text: "Gender:" }
+        Label { text: qsTr("Gender:") }
 
         ComboBox {
             id: genderCombo
             Layout.preferredWidth: 100
-            model: ["Male", "Female", "Other"]
+            model: [qsTr("Male"), qsTr("Female"), qsTr("Other")]
             currentIndex: 0
         }
     }
@@ -80,20 +80,20 @@ ColumnLayout {
         spacing: 8
 
         Label {
-            text: "Transcript:"
+            text: qsTr("Transcript:")
             Layout.preferredWidth: 80
         }
 
         TextField {
             id: textField
             Layout.fillWidth: true
-            placeholderText: "Optional: text spoken in the audio (for validation)"
+            placeholderText: qsTr("Optional: text spoken in the audio (for validation)")
         }
     }
 
     Label {
         id: audioInfo
-        text: root.selectedFilePath ? "Selected: " + root.selectedFilePath.split("/").pop() : ""
+        text: root.selectedFilePath ? qsTr("Selected: ") + root.selectedFilePath.split("/").pop() : ""
         color: "#27ae60"
         visible: text.length > 0
     }
@@ -107,8 +107,8 @@ ColumnLayout {
 
     FileDialog {
         id: fileDialog
-        title: "Select Audio File"
-        nameFilters: ["Audio files (*.wav *.mp3 *.m4a *.ogg *.aac *.pcm)", "All files (*)"]
+        title: qsTr("Select Audio File")
+        nameFilters: [qsTr("Audio files (*.wav *.mp3 *.m4a *.ogg *.aac *.pcm)"), qsTr("All files (*)")]
         onAccepted: {
             var path = selectedFile.toString()
             if (Qt.platform.os === "windows") {

@@ -1,2 +1,5 @@
 build/
 build_*/
+innosetup-*.exe
+nul
+installer/

@@ -4,7 +4,7 @@ import QtQuick.Layouts
 
 Dialog {
     id: root
-    title: "Manage Online Voices"
+    title: qsTr("Manage Online Voices")
     modal: true
     width: 600
     height: 500
@@ -38,7 +38,7 @@ Dialog {
                 }
                 emptyLabel.visible = onlineModel.count === 0
             } else {
-                deleteErrorLabel.text = "Delete failed: " + errorMessage
+                deleteErrorLabel.text = qsTr("Delete failed: ") + errorMessage
                 deleteErrorTimer.start()
             }
         }
@@ -57,7 +57,7 @@ Dialog {
             Layout.fillWidth: true
 
             Label {
-                text: "Online Voices"
+                text: qsTr("Online Voices")
                 font.bold: true
                 font.pixelSize: 14
                 color: "#333"
@@ -66,14 +66,14 @@ Dialog {
             Item { Layout.fillWidth: true }
 
             Label {
-                text: onlineModel.count + " voices"
+                text: onlineModel.count + qsTr(" voices")
                 color: "#888"
                 font.pixelSize: 12
             }
 
             Button {
                 id: refreshBtn
-                text: "Refresh"
+                text: qsTr("Refresh")
                 flat: true
                 implicitHeight: 28
                 onClicked: {
@@ -120,7 +120,7 @@ Dialog {
 
                             Text {
                                 width: 22
-                                text: "#" + (index + 1)
+                                text: qsTr("#") + (index + 1)
                                 font.pixelSize: 10
                                 font.bold: true
                                 color: "#b71c1c"
@@ -169,7 +169,7 @@ Dialog {
                             Item { width: 12; height: 1 }
 
                             Text {
-                                text: "Copy"
+                                text: qsTr("Copy")
                                 font.pixelSize: 10
                                 color: "#1976d2"
 
@@ -181,7 +181,7 @@ Dialog {
                             }
 
                             Text {
-                                text: "Delete"
+                                text: qsTr("Delete")
                                 font.pixelSize: 10
                                 color: "#e74c3c"
 
@@ -206,7 +206,7 @@ Dialog {
             Label {
                 id: loadingLabel
                 anchors.centerIn: parent
-                text: "Loading online voices..."
+                text: qsTr("Loading online voices...")
                 color: "#888"
                 font.pixelSize: 13
                 visible: true
@@ -215,7 +215,7 @@ Dialog {
             Label {
                 id: emptyLabel
                 anchors.centerIn: parent
-                text: "No online voices found."
+                text: qsTr("No online voices found.")
                 color: "#bbb"
                 font.pixelSize: 13
                 visible: false
@@ -240,7 +240,7 @@ Dialog {
 
     Dialog {
         id: confirmDialog
-        title: "Confirm Delete"
+        title: qsTr("Confirm Delete")
         modal: true
         anchors.centerIn: parent
         width: 350
@@ -253,7 +253,7 @@ Dialog {
             spacing: 12
 
                 Label {
-                    text: "Delete this online voice?"
+                    text: qsTr("Delete this online voice?")
                     font.pixelSize: 13
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
@@ -269,7 +269,7 @@ Dialog {
                 }
 
             Label {
-                text: "This action cannot be undone."
+                text: qsTr("This action cannot be undone.")
                 color: "#888"
                 font.pixelSize: 11
             }

@@ -1,7 +1,7 @@
 ; VoiceCloner Inno Setup Script
 ; Requires Inno Setup 6+
 
-#include "..\build_debug\app_version.iss.inc"
+#include "..\build_release\app_version.iss.inc"
 
 #define MyAppName "VoiceCloner"
 #define MyAppPublisher "VoiceCloner"

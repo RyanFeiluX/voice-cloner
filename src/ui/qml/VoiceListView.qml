@@ -32,7 +32,7 @@ ListView {
 
                 Label {
                     anchors.centerIn: parent
-                    text: "#" + (index + 1)
+                    text: qsTr("#") + (index + 1)
                     color: "white"
                     font.pixelSize: 11
                     font.bold: true
@@ -44,7 +44,7 @@ ListView {
                 spacing: 1
 
                 Label {
-                    text: (modelData.displayName || "Voice #" + (index + 1)) + (modelData.gender ? " (" + modelData.gender + ")" : "")
+                    text: (modelData.displayName || qsTr("Voice #") + (index + 1)) + (modelData.gender ? " (" + modelData.gender + ")" : "")
                     font.pixelSize: 13
                     font.bold: true
                     color: "#333"
@@ -53,7 +53,7 @@ ListView {
                 }
 
                 Label {
-                    text: modelData.model || "Unknown model"
+                    text: modelData.model || qsTr("Unknown model")
                     font.pixelSize: 10
                     color: "#666"
                     elide: Text.ElideRight
@@ -74,14 +74,14 @@ ListView {
                 id: itemMenu
 
                 MenuItem {
-                    text: "Copy Voice ID"
+                    text: qsTr("Copy Voice ID")
                     onTriggered: app.copyToClipboard(modelData.voiceId)
                 }
 
                 MenuSeparator {}
 
                 MenuItem {
-                    text: "Delete"
+                    text: qsTr("Delete")
                     onTriggered: app.removeVoice(index)
                 }
             }
@@ -98,7 +98,7 @@ ListView {
 
     Label {
         anchors.centerIn: parent
-        text: "No cloned voices yet.\nSelect audio and click Clone Voice."
+        text: qsTr("No cloned voices yet.\nSelect audio and click Clone Voice.")
         color: "#bbb"
         horizontalAlignment: Text.AlignHCenter
         font.pixelSize: 13

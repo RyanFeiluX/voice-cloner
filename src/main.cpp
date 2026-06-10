@@ -1,15 +1,23 @@
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
+#include <QTranslator>
+#include <QLocale>
 #include "src/app/Application.h"
 
 int main(int argc, char *argv[])
 {
     QCoreApplication::setOrganizationName("VoiceCloner");
     QCoreApplication::setApplicationName("VoiceCloner");
-    QCoreApplication::setApplicationVersion("1.0.0");
+    QCoreApplication::setApplicationVersion(APP_VERSION);
 
     QGuiApplication app(argc, argv);
+
+    QTranslator translator;
+    const QString locale = QLocale::system().name();
+    if (translator.load("VoiceCloner_" + locale, ":/i18n")) {
+        app.installTranslator(&translator);
+    }
 
     Application application;
 

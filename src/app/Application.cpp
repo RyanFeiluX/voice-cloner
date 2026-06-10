@@ -7,6 +7,7 @@
 #include <QDir>
 #include <QGuiApplication>
 #include <QClipboard>
+#include <QTranslator>
 
 Application::Application(QObject *parent)
     : QObject(parent)
@@ -35,7 +36,7 @@ Application::Application(QObject *parent)
         m_logModel->append(level, cat, msg);
     });
 
-    m_logModel->append("INFO", "App", "VoiceCloner initialized");
+    m_logModel->append("INFO", "App", tr("VoiceCloner initialized"));
     loadVoices();
     emit activeProviderChanged();
 }
@@ -46,6 +47,39 @@ void Application::initialize(QQmlApplicationEngine &engine)
 {
     engine.rootContext()->setContextProperty("app", this);
     engine.rootContext()->setContextProperty("config", m_config);
+
+    QString savedLang = m_config->uiLanguage();
+    if (!savedLang.isEmpty())
+        loadTranslation(savedLang);
+}
+
+void Application::loadTranslation(const QString &lang)
+{
+    QGuiApplication *app = qobject_cast<QGuiApplication *>(QCoreApplication::instance());
+    if (!app) return;
+
+    // Remove old translator
+    static QTranslator *translator = nullptr;
+    if (translator) {
+        app->removeTranslator(translator);
+        delete translator;
+        translator = nullptr;
+    }
+
+    if (lang == "en" || lang.isEmpty()) {
+        // English is the source language, no .qm needed
+        m_config->setUiLanguage(lang);
+        return;
+    }
+
+    translator = new QTranslator(app);
+    if (translator->load("VoiceCloner_" + lang, ":/i18n")) {
+        app->installTranslator(translator);
+        m_config->setUiLanguage(lang);
+    } else {
+        delete translator;
+        translator = nullptr;
+    }
 }
 
 bool Application::isBusy() const { return activeCloner()->isBusy(); }
@@ -90,7 +124,7 @@ void Application::setActiveProvider(int provider)
     if (m_activeProvider != p) {
         m_activeProvider = p;
         m_logModel->append("INFO", "App",
-            QString("Switched to provider: %1").arg(p == ProviderType::Coze ? "Coze" : "Qwen"));
+            tr("Switched to provider: %1").arg(p == ProviderType::Coze ? "Coze" : "Qwen"));
         emit activeProviderChanged();
         emit busyChanged();
     }
@@ -115,7 +149,7 @@ void Application::cloneVoice(
     m_pendingDisplayName = displayName;
     m_pendingGender = gender;
     m_logModel->append("INFO", "App",
-        QString("Clone request: provider=%1, model=%2, name=%3, display=%4, gender=%5, lang=%6, file=%7")
+        tr("Clone request: provider=%1, model=%2, name=%3, display=%4, gender=%5, lang=%6, file=%7")
             .arg(activeCloner()->providerName(), targetModel, preferredName, displayName, gender, language, QFileInfo(audioFilePath).fileName()));
     activeCloner()->createVoice(audioFilePath, targetModel, preferredName, language, text);
 }
@@ -125,7 +159,7 @@ void Application::removeVoice(int index)
     if (index < 0 || index >= m_voices.size()) return;
 
     VoiceRecord *record = m_voices.takeAt(index);
-    m_logModel->append("INFO", "App", QString("Removed voice: %1").arg(record->voiceId()));
+    m_logModel->append("INFO", "App", tr("Removed voice: %1").arg(record->voiceId()));
     record->deleteLater();
     saveVoices();
     emit voiceCountChanged();
@@ -140,7 +174,7 @@ void Application::exportVoices(const QString &filePath)
     QFile file(filePath);
     if (file.open(QIODevice::WriteOnly)) {
         file.write(QJsonDocument(arr).toJson());
-        m_logModel->append("INFO", "App", QString("Exported %1 voices to %2").arg(m_voices.size()).arg(filePath));
+        m_logModel->append("INFO", "App", tr("Exported %1 voices to %2").arg(m_voices.size()).arg(filePath));
     }
 }
 
@@ -159,7 +193,7 @@ void Application::importVoices(const QString &filePath)
             emit voiceCloned(record->voiceId(), record->provider(), record->model());
         }
     }
-    m_logModel->append("INFO", "App", QString("Imported %1 voices from %2").arg(count).arg(filePath));
+    m_logModel->append("INFO", "App", tr("Imported %1 voices from %2").arg(count).arg(filePath));
     saveVoices();
     emit voiceCountChanged();
 }
@@ -176,7 +210,7 @@ void Application::onVoiceCreated(const CloneResult &result)
         emit voiceCountChanged();
         emit voiceCloned(result.voiceId, result.provider, result.model);
         m_logModel->append("OK", "API",
-            QString("Voice created: %1 (model=%2, display=%3, gender=%4)").arg(result.voiceId, result.model, r.displayName, r.gender));
+            tr("Voice created: %1 (model=%2, display=%3, gender=%4)").arg(result.voiceId, result.model, r.displayName, r.gender));
     } else {
         emit cloneError(result.errorMessage);
         m_logModel->append("ERROR", "API", result.errorMessage);
@@ -201,7 +235,7 @@ void Application::loadVoices()
         if (record)
             m_voices.append(record);
     }
-    m_logModel->append("INFO", "App", QString("Loaded %1 saved voices").arg(m_voices.size()));
+    m_logModel->append("INFO", "App", tr("Loaded %1 saved voices").arg(m_voices.size()));
 }
 
 void Application::saveVoices()
@@ -226,13 +260,13 @@ void Application::copyToClipboard(const QString &text)
 
 void Application::listOnlineVoices()
 {
-    m_logModel->append("INFO", "App", "Listing online voices...");
+    m_logModel->append("INFO", "App", tr("Listing online voices..."));
     activeCloner()->listVoices();
 }
 
 void Application::deleteOnlineVoice(const QString &voiceId)
 {
-    m_logModel->append("INFO", "App", QString("Deleting online voice: %1").arg(voiceId));
+    m_logModel->append("INFO", "App", tr("Deleting online voice: %1").arg(voiceId));
     activeCloner()->deleteVoice(voiceId);
 }
 
@@ -244,7 +278,7 @@ void Application::onVoiceListReceived(const QVariantList &voices)
 void Application::onVoiceDeleted(const QString &voiceId, bool success, const QString &errorMessage)
 {
     if (success) {
-        m_logModel->append("OK", "App", QString("Online voice deleted: %1").arg(voiceId));
+        m_logModel->append("OK", "App", tr("Online voice deleted: %1").arg(voiceId));
     } else {
         m_logModel->append("ERROR", "App", QString("Failed to delete voice %1: %2").arg(voiceId, errorMessage));
     }

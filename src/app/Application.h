@@ -25,6 +25,7 @@ public:
     ~Application();
 
     void initialize(QQmlApplicationEngine &engine);
+    Q_INVOKABLE void loadTranslation(const QString &lang);
 
     bool isBusy() const;
     int voiceCount() const;

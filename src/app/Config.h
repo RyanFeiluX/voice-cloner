@@ -11,6 +11,7 @@ class Config : public QObject {
     Q_PROPERTY(QString cozeApiKey READ cozeApiKey WRITE setCozeApiKey NOTIFY cozeApiKeyChanged)
     Q_PROPERTY(Region region READ region WRITE setRegion NOTIFY regionChanged)
     Q_PROPERTY(QString language READ language WRITE setLanguage NOTIFY languageChanged)
+    Q_PROPERTY(QString uiLanguage READ uiLanguage WRITE setUiLanguage NOTIFY uiLanguageChanged)
 
 public:
     explicit Config(QObject *parent = nullptr);
@@ -27,6 +28,9 @@ public:
     QString language() const;
     void setLanguage(const QString &lang);
 
+    QString uiLanguage() const;
+    void setUiLanguage(const QString &lang);
+
     QString regionBaseUrl() const;
 
 signals:
@@ -34,6 +38,7 @@ signals:
     void cozeApiKeyChanged();
     void regionChanged();
     void languageChanged();
+    void uiLanguageChanged();
 
 private:
     void load();
@@ -44,4 +49,5 @@ private:
     QString m_cozeApiKey;
     Region m_region = Region::Beijing;
     QString m_language = "zh";
+    QString m_uiLanguage;
 };

@@ -42,31 +42,31 @@ void QwenVoiceCloner::createVoice(
     const QString &text)
 {
     if (m_busy) {
-        emit error("Already processing a request");
+        emit error(tr("Already processing a request"));
         return;
     }
 
-    emit logMessage("INFO", "HTTP", "--- New Voice Cloning Request ---");
+    emit logMessage("INFO", "HTTP", tr("--- New Voice Cloning Request ---"));
 
     AudioEncoder encoder;
     QString validationError;
     if (!encoder.validateAudioFile(audioFilePath, validationError)) {
-        emit logMessage("ERROR", "HTTP", "Validation failed: " + validationError);
+        emit logMessage("ERROR", "HTTP", tr("Validation failed: ") + validationError);
         emit error(validationError);
         return;
     }
 
     QString base64Data = encoder.encodeFileToBase64(audioFilePath);
     if (base64Data.isEmpty()) {
-        emit logMessage("ERROR", "HTTP", "Failed to read audio file");
-        emit error("Failed to read audio file");
+        emit logMessage("ERROR", "HTTP", tr("Failed to read audio file"));
+        emit error(tr("Failed to read audio file"));
         return;
     }
 
     QString mimeType = encoder.detectMimeType(audioFilePath);
     QString dataUri = encoder.toDataUri(base64Data, mimeType);
 
-    emit logMessage("INFO", "HTTP", QString("Audio file: %1 (%2, %3 bytes base64)")
+    emit logMessage("INFO", "HTTP", tr("Audio file: %1 (%2, %3 bytes base64)")
         .arg(QFileInfo(audioFilePath).fileName())
         .arg(mimeType)
         .arg(base64Data.size()));
@@ -98,7 +98,7 @@ void QwenVoiceCloner::createVoice(
 void QwenVoiceCloner::listVoices()
 {
     if (m_busy) {
-        emit error("Already processing a request");
+        emit error(tr("Already processing a request"));
         return;
     }
 
@@ -131,7 +131,7 @@ void QwenVoiceCloner::listVoices()
 void QwenVoiceCloner::deleteVoice(const QString &voiceId)
 {
     if (m_busy) {
-        emit error("Already processing a request");
+        emit error(tr("Already processing a request"));
         return;
     }
 
@@ -181,7 +181,7 @@ void QwenVoiceCloner::onReplyFinished(QNetworkReply *reply)
                 if (obj.contains("code"))
                     errMsg += " [" + obj["code"].toString() + "]";
             }
-            emit logMessage("ERROR", "HTTP", "List failed: " + errMsg);
+            emit logMessage("ERROR", "HTTP", tr("List failed: ") + errMsg);
             emit voiceListReceived({});
             reply->deleteLater();
             return;
@@ -241,7 +241,7 @@ void QwenVoiceCloner::onReplyFinished(QNetworkReply *reply)
             return;
         }
 
-        emit logMessage("OK", "HTTP", QString("Listed %1 online voices").arg(m_pendingListAllVoices.size()));
+        emit logMessage("OK", "HTTP", tr("Listed %1 online voices").arg(m_pendingListAllVoices.size()));
         emit voiceListReceived(m_pendingListAllVoices);
         reply->deleteLater();
         return;
@@ -259,13 +259,13 @@ void QwenVoiceCloner::onReplyFinished(QNetworkReply *reply)
                 if (obj.contains("code"))
                     errMsg += " [" + obj["code"].toString() + "]";
             }
-            emit logMessage("ERROR", "HTTP", "Delete failed: " + errMsg);
+            emit logMessage("ERROR", "HTTP", tr("Delete failed: ") + errMsg);
             emit voiceDeleted(deletedId, false, errMsg);
             reply->deleteLater();
             return;
         }
 
-        emit logMessage("OK", "HTTP", QString("Deleted voice: %1").arg(deletedId));
+        emit logMessage("OK", "HTTP", tr("Deleted voice: %1").arg(deletedId));
         emit voiceDeleted(deletedId, true, "");
         reply->deleteLater();
         return;
@@ -290,7 +290,7 @@ void QwenVoiceCloner::onReplyFinished(QNetworkReply *reply)
                 result.errorMessage += " [" + obj["code"].toString() + "]";
         }
 
-        emit logMessage("ERROR", "HTTP", "Request failed: " + result.errorMessage);
+        emit logMessage("ERROR", "HTTP", tr("Request failed: ") + result.errorMessage);
         if (!responseData.isEmpty()) {
             QJsonDocument doc = QJsonDocument::fromJson(responseData);
             emit logMessage("RECV", "HTTP", QString("Response body:\n%1")
@@ -308,15 +308,15 @@ void QwenVoiceCloner::onReplyFinished(QNetworkReply *reply)
 
     result.success = true;
     result.voiceId = output["voice"].toString();
-    result.brief = QString("Created via %1 (%2)").arg(result.model, result.region);
+    result.brief = tr("Created via %1 (%2)").arg(result.model, result.region);
 
     emit logMessage("RECV", "HTTP", QString("Response body:\n%1")
         .arg(QString::fromUtf8(doc.toJson(QJsonDocument::Indented))));
-    emit logMessage("OK", "HTTP", QString("Voice ID: %1").arg(result.voiceId));
+    emit logMessage("OK", "HTTP", tr("Voice ID: %1").arg(result.voiceId));
 
     if (output["fallback_mode"].toBool()) {
         emit logMessage("WARN", "HTTP",
-            QString("Fallback mode: %1").arg(output["fallback_reason"].toString()));
+            tr("Fallback mode: %1").arg(output["fallback_reason"].toString()));
     }
 
     reply->deleteLater();

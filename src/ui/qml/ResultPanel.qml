@@ -26,14 +26,14 @@ ColumnLayout {
             anchors.margins: 12
 
             Label {
-                text: "Voice Created Successfully"
+                text: qsTr("Voice Created Successfully")
                 font.bold: true
                 font.pixelSize: 14
                 color: "#27ae60"
             }
 
             Label {
-                text: "Voice ID:"
+                text: qsTr("Voice ID:")
                 font.bold: true
                 color: "#333"
             }
@@ -46,11 +46,11 @@ ColumnLayout {
 
             RowLayout {
                 Label {
-                    text: "Provider: " + root.provider
+                    text: qsTr("Provider: ") + root.provider
                     color: "#555"
                 }
                 Label {
-                    text: "Model: " + root.model
+                    text: qsTr("Model: ") + root.model
                     color: "#555"
                 }
             }
@@ -58,7 +58,7 @@ ColumnLayout {
             RowLayout {
                 Item { Layout.fillWidth: true }
                 Button {
-                    text: "Copy Voice ID"
+                    text: qsTr("Copy Voice ID")
                     onClicked: {
                         app.copyToClipboard(root.voiceId)
                         copyLabel.visible = true
@@ -67,7 +67,7 @@ ColumnLayout {
                 }
                 Label {
                     id: copyLabel
-                    text: "Copied!"
+                    text: qsTr("Copied!")
                     color: "#27ae60"
                     font.pixelSize: 12
                     visible: false

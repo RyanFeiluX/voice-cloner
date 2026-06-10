@@ -17,7 +17,7 @@ Rectangle {
             Layout.fillWidth: true
 
             Label {
-                text: "Log"
+                text: qsTr("Log")
                 color: "#aaa"
                 font.bold: true
                 font.pixelSize: 12
@@ -26,13 +26,13 @@ Rectangle {
             Item { Layout.fillWidth: true }
 
             Label {
-                text: app.logModel.count + " entries"
+                text: app.logModel.count + qsTr(" entries")
                 color: "#666"
                 font.pixelSize: 11
             }
 
             Button {
-                text: "Clear"
+                text: qsTr("Clear")
                 flat: true
                 implicitHeight: 24
                 onClicked: app.logModel.clear()

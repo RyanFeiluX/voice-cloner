@@ -10,16 +10,16 @@ ApplicationWindow {
     height: 750
     minimumWidth: 850
     minimumHeight: 600
-    title: "Voice Cloner"
+    title: qsTr("Voice Cloner")
     color: "#f0f2f5"
 
     Connections {
         target: app
         function onVoiceCloned(voiceId, provider, model) {
-            toast.show("Voice created: " + voiceId.substring(0, 32) + "...")
+            toast.show(qsTr("Voice created: ") + voiceId.substring(0, 32) + "...")
         }
         function onCloneError(message) {
-            toast.show("Error: " + message)
+            toast.show(qsTr("Error: ") + message)
         }
     }
 
@@ -30,7 +30,7 @@ ApplicationWindow {
             anchors.fill: parent
 
             Label {
-                text: "Voice Cloner"
+                text: qsTr("Voice Cloner")
                 color: "white"
                 font.pixelSize: 16
                 font.bold: true
@@ -45,7 +45,7 @@ ApplicationWindow {
             }
 
             Label {
-                text: app.isCozeMode ? "Coze" : "Qwen / DashScope"
+                text: app.isCozeMode ? qsTr("Coze") : qsTr("Qwen / DashScope")
                 color: "#90caf9"
                 font.pixelSize: 12
             }
@@ -53,20 +53,20 @@ ApplicationWindow {
             Item { Layout.fillWidth: true }
 
             ToolButton {
-                text: "Manage Voices"
+                text: qsTr("Manage Voices")
                 onClicked: voiceManagerDialog.open()
                 contentItem: Label {
-                    text: "Manage Voices"
+                    text: qsTr("Manage Voices")
                     color: "white"
                     font.pixelSize: 13
                 }
             }
 
             ToolButton {
-                text: "\u2699 Settings"
+                text: qsTr("\u2699 Settings")
                 onClicked: settingsDialog.open()
                 contentItem: Label {
-                    text: "\u2699 Settings"
+                    text: qsTr("\u2699 Settings")
                     color: "white"
                     font.pixelSize: 13
                 }
@@ -85,7 +85,7 @@ ApplicationWindow {
             spacing: 8
 
             GroupBox {
-                title: "Provider & Model"
+                title: qsTr("Provider & Model")
                 Layout.fillWidth: true
                 topPadding: 20
                 bottomPadding: 8
@@ -97,7 +97,7 @@ ApplicationWindow {
             }
 
             GroupBox {
-                title: "Audio Input"
+                title: qsTr("Audio Input")
                 Layout.fillWidth: true
                 topPadding: 20
                 bottomPadding: 8
@@ -112,7 +112,7 @@ ApplicationWindow {
                 id: cloneButton
                 Layout.fillWidth: true
                 Layout.preferredHeight: 40
-                text: app.busy ? "Cloning..." : "Clone Voice"
+                text: app.busy ? qsTr("Cloning...") : qsTr("Clone Voice")
                 enabled: !app.busy && (config.apiKey.length > 0 || config.cozeApiKey.length > 0)
                 font.pixelSize: 14
                 font.bold: true
@@ -170,7 +170,7 @@ ApplicationWindow {
                     Layout.fillWidth: true
 
                     Label {
-                        text: "Cloned Voices"
+                        text: qsTr("Cloned Voices")
                         font.bold: true
                         font.pixelSize: 14
                         color: "#333"
@@ -179,13 +179,13 @@ ApplicationWindow {
                     Item { Layout.fillWidth: true }
 
                     Label {
-                        text: app.voiceCount + " total"
+                        text: app.voiceCount + qsTr(" total")
                         color: "#888"
                         font.pixelSize: 12
                     }
 
                     Button {
-                        text: "Import"
+                        text: qsTr("Import")
                         flat: true
                         implicitHeight: 24
                         font.pixelSize: 11
@@ -193,7 +193,7 @@ ApplicationWindow {
                     }
 
                     Button {
-                        text: "Export"
+                        text: qsTr("Export")
                         flat: true
                         implicitHeight: 24
                         font.pixelSize: 11
@@ -233,8 +233,8 @@ ApplicationWindow {
 
     FileDialog {
         id: importDialog
-        title: "Import Voices"
-        nameFilters: ["JSON files (*.json)", "All files (*)"]
+        title: qsTr("Import Voices")
+        nameFilters: [qsTr("JSON files (*.json)"), qsTr("All files (*)")]
         onAccepted: {
             var path = selectedFile.toString()
             if (Qt.platform.os === "windows") {
@@ -248,10 +248,10 @@ ApplicationWindow {
 
     FileDialog {
         id: exportDialog
-        title: "Export Voices"
+        title: qsTr("Export Voices")
         fileMode: FileDialog.SaveFile
         defaultSuffix: "json"
-        nameFilters: ["JSON files (*.json)"]
+        nameFilters: [qsTr("JSON files (*.json)")]
         onAccepted: {
             var path = selectedFile.toString()
             if (Qt.platform.os === "windows") {
