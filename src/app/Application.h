@@ -3,6 +3,7 @@
 #include <QObject>
 #include <QQmlApplicationEngine>
 #include <QList>
+#include <QTranslator>
 #include "src/core/VoiceRecord.h"
 #include "src/core/QwenVoiceCloner.h"
 #include "src/core/CozeVoiceCloner.h"
@@ -25,6 +26,7 @@ public:
     ~Application();
 
     void initialize(QQmlApplicationEngine &engine);
+    void setInitialTranslator(QTranslator *translator);
     Q_INVOKABLE void loadTranslation(const QString &lang);
 
     bool isBusy() const;
@@ -82,4 +84,6 @@ private:
     QString m_pendingDisplayName;
     QString m_pendingGender;
     ProviderType m_activeProvider = ProviderType::Qwen;
+    QTranslator *m_translator = nullptr;
+    QTranslator *m_initialTranslator = nullptr;
 };

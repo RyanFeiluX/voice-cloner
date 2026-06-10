@@ -43,6 +43,12 @@ Application::Application(QObject *parent)
 
 Application::~Application() {}
 
+void Application::setInitialTranslator(QTranslator *translator)
+{
+    m_initialTranslator = translator;
+    m_translator = translator;
+}
+
 void Application::initialize(QQmlApplicationEngine &engine)
 {
     engine.rootContext()->setContextProperty("app", this);
@@ -59,11 +65,12 @@ void Application::loadTranslation(const QString &lang)
     if (!app) return;
 
     // Remove old translator
-    static QTranslator *translator = nullptr;
-    if (translator) {
-        app->removeTranslator(translator);
-        delete translator;
-        translator = nullptr;
+    if (m_translator) {
+        app->removeTranslator(m_translator);
+        if (m_translator != m_initialTranslator) {
+            delete m_translator;
+        }
+        m_translator = nullptr;
     }
 
     if (lang == "en" || lang.isEmpty()) {
@@ -72,13 +79,13 @@ void Application::loadTranslation(const QString &lang)
         return;
     }
 
-    translator = new QTranslator(app);
-    if (translator->load("VoiceCloner_" + lang, ":/i18n")) {
-        app->installTranslator(translator);
+    m_translator = new QTranslator(app);
+    if (m_translator->load("VoiceCloner_" + lang, ":/i18n")) {
+        app->installTranslator(m_translator);
         m_config->setUiLanguage(lang);
     } else {
-        delete translator;
-        translator = nullptr;
+        delete m_translator;
+        m_translator = nullptr;
     }
 }
 

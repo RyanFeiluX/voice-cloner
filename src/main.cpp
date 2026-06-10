@@ -20,6 +20,7 @@ int main(int argc, char *argv[])
     }
 
     Application application;
+    application.setInitialTranslator(&translator);
 
     QQmlApplicationEngine engine;
     application.initialize(engine);
