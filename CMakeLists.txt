@@ -116,8 +116,12 @@ if(WIN32)
 endif()
 
 # Generate installer version include file from VERSION.txt
-file(WRITE "${CMAKE_BINARY_DIR}/app_version.iss.inc"
-     "#define MyAppVersion \"${APP_VERSION}\"\n")
+# Re-generates when VERSION.txt changes
+configure_file(
+    "${CMAKE_SOURCE_DIR}/app_version.iss.inc.in"
+    "${CMAKE_BINARY_DIR}/app_version.iss.inc"
+    IMMEDIATE
+)
 
 # Translations
 set(TS_FILES

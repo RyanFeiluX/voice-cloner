@@ -1,5 +1,6 @@
 ; VoiceCloner Inno Setup Script
 ; Requires Inno Setup 6+
+; Version is read from VERSION.txt via CMake-generated include
 
 #include "..\build_release\app_version.iss.inc"
 
@@ -50,6 +51,8 @@ Source: "..\build_release\bin\Qt6QmlMeta.dll"; DestDir: "{app}"; Flags: ignoreve
 Source: "..\build_release\bin\Qt6QmlModels.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\build_release\bin\Qt6QmlWorkerScript.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\build_release\bin\Qt6Network.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\build_release\bin\Qt6Multimedia.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\build_release\bin\Qt6MultimediaQuick.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\build_release\bin\Qt6OpenGL.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\build_release\bin\Qt6Quick.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\build_release\bin\Qt6QuickControls2.dll"; DestDir: "{app}"; Flags: ignoreversion
