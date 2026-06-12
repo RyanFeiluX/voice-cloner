@@ -21,6 +21,7 @@ DefaultDirName={autopf}\{#MyAppName}
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 LicenseFile=..\LICENSE.LGPLv3
+SetupIconFile=..\src\ui\resources\icons\app.ico
 OutputDir=..\installer\output
 OutputBaseFilename=VoiceCloner-{#MyAppVersion}-setup
 Compression=lzma2/ultra64
@@ -55,30 +56,7 @@ Source: "..\build_release\bin\Qt6Multimedia.dll"; DestDir: "{app}"; Flags: ignor
 Source: "..\build_release\bin\Qt6MultimediaQuick.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\build_release\bin\Qt6OpenGL.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\build_release\bin\Qt6Quick.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\build_release\bin\Qt6QuickControls2.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\build_release\bin\Qt6QuickControls2Basic.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\build_release\bin\Qt6QuickControls2BasicStyleImpl.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\build_release\bin\Qt6QuickControls2Fusion.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\build_release\bin\Qt6QuickControls2FusionStyleImpl.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\build_release\bin\Qt6QuickControls2Imagine.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\build_release\bin\Qt6QuickControls2ImagineStyleImpl.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\build_release\bin\Qt6QuickControls2Impl.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\build_release\bin\Qt6QuickControls2Material.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\build_release\bin\Qt6QuickControls2MaterialStyleImpl.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\build_release\bin\Qt6QuickControls2Universal.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\build_release\bin\Qt6QuickControls2UniversalStyleImpl.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\build_release\bin\Qt6QuickControls2FluentWinUI3StyleImpl.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\build_release\bin\Qt6QuickControls2WindowsStyleImpl.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\build_release\bin\Qt6QuickDialogs2.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\build_release\bin\Qt6QuickDialogs2QuickImpl.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\build_release\bin\Qt6QuickDialogs2Utils.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\build_release\bin\Qt6QuickEffects.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\build_release\bin\Qt6QuickLayouts.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\build_release\bin\Qt6QuickShapes.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\build_release\bin\Qt6QuickTemplates2.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\build_release\bin\Qt6Svg.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\build_release\bin\Qt6LabsFolderListModel.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\build_release\bin\Qt6LabsQmlModels.dll"; DestDir: "{app}"; Flags: ignoreversion
 
 ; MinGW runtime
 Source: "..\build_release\bin\libgcc_s_seh-1.dll"; DestDir: "{app}"; Flags: ignoreversion

@@ -3,6 +3,7 @@
 #include <QQmlContext>
 #include <QTranslator>
 #include <QLocale>
+#include <QIcon>
 #include "src/app/Application.h"
 
 int main(int argc, char *argv[])
@@ -12,6 +13,7 @@ int main(int argc, char *argv[])
     QCoreApplication::setApplicationVersion(APP_VERSION);
 
     QGuiApplication app(argc, argv);
+    app.setWindowIcon(QIcon(":/icons/app.png"));
 
     QTranslator translator;
     const QString locale = QLocale::system().name();

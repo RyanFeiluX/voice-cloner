@@ -1,11 +1,5 @@
 <RCC>
     <qresource prefix="/">
-        <file>qml/main.qml</file>
-        <file>qml/ProviderSelector.qml</file>
-        <file>qml/AudioUploader.qml</file>
-        <file>qml/ResultPanel.qml</file>
-        <file>qml/VoiceListView.qml</file>
-        <file>qml/SettingsDialog.qml</file>
-        <file>qml/ResultPopup.qml</file>
+        <file>icons/app.png</file>
     </qresource>
 </RCC>
