@@ -56,7 +56,7 @@ ColumnLayout {
         ComboBox {
             id: providerCombo
             Layout.fillWidth: true
-            model: [qsTr("Qwen (DashScope)"), qsTr("Volcengine (Coze)"), qsTr("CosyVoice (DashScope)")]
+            model: [qsTr("Qwen (DashScope)"), qsTr("Coze (Volcengine)"), qsTr("CosyVoice (DashScope)")]
             onCurrentIndexChanged: {
                 app.activeProvider = currentIndex
             }

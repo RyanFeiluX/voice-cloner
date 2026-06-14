@@ -45,7 +45,7 @@ ApplicationWindow {
             }
 
             Label {
-                text: app.isCozeMode ? qsTr("Coze") : qsTr("Qwen / DashScope")
+                text: app.isCozeMode ? qsTr("Coze") : app.isCosyVoiceMode ? qsTr("CosyVoice") : qsTr("Qwen")
                 color: "#90caf9"
                 font.pixelSize: 12
             }

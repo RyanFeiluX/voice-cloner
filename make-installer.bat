@@ -1,10 +1,34 @@
 @echo off
+setlocal
+
+rem Set up Qt environment (use Qt 6.11.1 which has compiled binaries)
+set "PATH=D:\Qt\Tools\mingw1310_64\bin;D:\Qt\6.11.1\mingw_64\bin;%PATH%"
+set "CMAKE_PREFIX_PATH=D:\Qt\6.11.1\mingw_64"
+
+rem Clean and configure build directory
+if exist build_release rmdir /s /q build_release
+mkdir build_release
+cd build_release
+
+cmake -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release ..
+if %errorlevel% neq 0 (
+    echo CMake configuration failed
+    exit /b %errorlevel%
+)
+
+cd ..
+
 cmake --build build_release --config Release
 if %errorlevel% neq 0 exit /b %errorlevel%
 
-rem windeployqt may return non-zero due to QML import scanner warnings
-rem but it still completes successfully - check if files were deployed
-windeployqt --qmldir build_release/VoiceCloner/qml build_release/bin/VoiceCloner.exe
+rem Run windeployqt without --qmldir and without debug tools
+rem The QML files are already in the build directory from CMake
+set "PATH=D:\Qt\Tools\mingw1310_64\bin;D:\Qt\6.11.1\mingw_64\bin;%PATH%"
+windeployqt --release --no-compiler-runtime --exclude-plugins qmltooling build_release/bin/VoiceCloner.exe
+
+rem Remove qmltooling directory if it was still created
+if exist "build_release\bin\qmltooling" rmdir /s /q "build_release\bin\qmltooling"
+if exist "build_release\bin\Qt6Quick3DUtils.dll" del "build_release\bin\Qt6Quick3DUtils.dll"
 
 rem Check if deployment actually succeeded by verifying Qt6Core.dll exists
 if not exist "build_release\bin\Qt6Core.dll" (
