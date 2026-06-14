@@ -7,13 +7,17 @@ ColumnLayout {
     id: root
 
     property string selectedFilePath: ""
+    property string audioUrl: ""
     property alias preferredName: nameField.text
     property alias displayName: displayNameField.text
     property alias gender: genderCombo.currentText
     property alias transcriptText: textField.text
 
+    property bool isUrlMode: app.isCosyVoiceMode
+
     RowLayout {
         Layout.fillWidth: true
+        visible: !root.isUrlMode
 
         Label {
             id: filePathLabel
@@ -26,6 +30,24 @@ ColumnLayout {
         Button {
             text: qsTr("Browse...")
             onClicked: fileDialog.open()
+        }
+    }
+
+    RowLayout {
+        Layout.fillWidth: true
+        visible: root.isUrlMode
+        spacing: 8
+
+        Label {
+            text: qsTr("Audio URL:")
+            Layout.preferredWidth: 80
+        }
+
+        TextField {
+            id: urlField
+            Layout.fillWidth: true
+            placeholderText: qsTr("https://example.com/audio.wav")
+            onTextChanged: root.audioUrl = text
         }
     }
 
@@ -93,7 +115,11 @@ ColumnLayout {
 
     Label {
         id: audioInfo
-        text: root.selectedFilePath ? qsTr("Selected: ") + root.selectedFilePath.split("/").pop() : ""
+        text: {
+            if (root.isUrlMode)
+                return root.audioUrl ? qsTr("URL: ") + root.audioUrl : ""
+            return root.selectedFilePath ? qsTr("Selected: ") + root.selectedFilePath.split("/").pop() : ""
+        }
         color: "#27ae60"
         visible: text.length > 0
     }

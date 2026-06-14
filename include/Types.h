@@ -6,6 +6,7 @@
 enum class ProviderType {
     Qwen,
     Coze,
+    CosyVoice,
     OpenAI,
     Azure
 };

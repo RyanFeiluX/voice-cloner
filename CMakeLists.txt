@@ -43,6 +43,7 @@ set(SOURCES
     src/core/VoiceRecord.cpp
     src/core/QwenVoiceCloner.cpp
     src/core/CozeVoiceCloner.cpp
+    src/core/CosyVoiceVoiceCloner.cpp
     src/core/AudioEncoder.cpp
     src/core/LogModel.cpp
     src/network/HttpClient.cpp
@@ -55,6 +56,7 @@ set(HEADERS
     src/core/VoiceRecord.h
     src/core/QwenVoiceCloner.h
     src/core/CozeVoiceCloner.h
+    src/core/CosyVoiceVoiceCloner.h
     src/core/AudioEncoder.h
     src/core/LogModel.h
     src/network/HttpClient.h

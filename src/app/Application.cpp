@@ -14,6 +14,7 @@ Application::Application(QObject *parent)
     , m_config(new Config(this))
     , m_qwenCloner(new QwenVoiceCloner(m_config, this))
     , m_cozeCloner(new CozeVoiceCloner(m_config, this))
+    , m_cosyvoiceCloner(new CosyVoiceVoiceCloner(m_config, this))
     , m_logModel(new LogModel(this))
 {
     connect(m_qwenCloner, &VoiceCloner::voiceCreated, this, &Application::onVoiceCreated);
@@ -34,6 +35,17 @@ Application::Application(QObject *parent)
     connect(m_cozeCloner, &VoiceCloner::previewReady, this, &Application::onPreviewReady);
 
     connect(m_cozeCloner, &CozeVoiceCloner::logMessage,
+            this, [this](const QString &level, const QString &cat, const QString &msg) {
+        m_logModel->append(level, cat, msg);
+    });
+
+    connect(m_cosyvoiceCloner, &VoiceCloner::voiceCreated, this, &Application::onVoiceCreated);
+    connect(m_cosyvoiceCloner, &VoiceCloner::error, this, &Application::onCloneError);
+    connect(m_cosyvoiceCloner, &VoiceCloner::voiceListReceived, this, &Application::onVoiceListReceived);
+    connect(m_cosyvoiceCloner, &VoiceCloner::voiceDeleted, this, &Application::onVoiceDeleted);
+    connect(m_cosyvoiceCloner, &VoiceCloner::previewReady, this, &Application::onPreviewReady);
+
+    connect(m_cosyvoiceCloner, &CosyVoiceVoiceCloner::logMessage,
             this, [this](const QString &level, const QString &cat, const QString &msg) {
         m_logModel->append(level, cat, msg);
     });
@@ -131,13 +143,20 @@ bool Application::isCozeMode() const
     return m_activeProvider == ProviderType::Coze;
 }
 
+bool Application::isCosyVoiceMode() const
+{
+    return m_activeProvider == ProviderType::CosyVoice;
+}
+
 void Application::setActiveProvider(int provider)
 {
     auto p = static_cast<ProviderType>(provider);
     if (m_activeProvider != p) {
         m_activeProvider = p;
-        m_logModel->append("INFO", "App",
-            tr("Switched to provider: %1").arg(p == ProviderType::Coze ? "Coze" : "Qwen"));
+        const char *name = "Qwen";
+        if (p == ProviderType::Coze) name = "Coze";
+        else if (p == ProviderType::CosyVoice) name = "CosyVoice";
+        m_logModel->append("INFO", "App", tr("Switched to provider: %1").arg(name));
         emit activeProviderChanged();
         emit busyChanged();
     }
@@ -145,9 +164,14 @@ void Application::setActiveProvider(int provider)
 
 VoiceCloner* Application::activeCloner() const
 {
-    if (m_activeProvider == ProviderType::Coze)
+    switch (m_activeProvider) {
+    case ProviderType::Coze:
         return static_cast<VoiceCloner*>(m_cozeCloner);
-    return static_cast<VoiceCloner*>(m_qwenCloner);
+    case ProviderType::CosyVoice:
+        return static_cast<VoiceCloner*>(m_cosyvoiceCloner);
+    default:
+        return static_cast<VoiceCloner*>(m_qwenCloner);
+    }
 }
 
 void Application::cloneVoice(

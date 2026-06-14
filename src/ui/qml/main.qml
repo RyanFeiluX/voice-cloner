@@ -117,8 +117,9 @@ ApplicationWindow {
                 font.pixelSize: 14
                 font.bold: true
                 onClicked: {
+                    var audioInput = app.isCosyVoiceMode ? audioUploader.audioUrl : audioUploader.selectedFilePath
                     app.cloneVoice(
-                        audioUploader.selectedFilePath,
+                        audioInput,
                         providerSelector.currentModel,
                         audioUploader.preferredName,
                         audioUploader.displayName,

@@ -7,6 +7,7 @@
 #include "src/core/VoiceRecord.h"
 #include "src/core/QwenVoiceCloner.h"
 #include "src/core/CozeVoiceCloner.h"
+#include "src/core/CosyVoiceVoiceCloner.h"
 #include "src/core/LogModel.h"
 #include "src/app/Config.h"
 #include "version.h"
@@ -19,6 +20,7 @@ class Application : public QObject {
     Q_PROPERTY(QVariantList voices READ voices NOTIFY voiceCountChanged)
     Q_PROPERTY(int activeProvider READ activeProvider WRITE setActiveProvider NOTIFY activeProviderChanged)
     Q_PROPERTY(bool isCozeMode READ isCozeMode NOTIFY activeProviderChanged)
+    Q_PROPERTY(bool isCosyVoiceMode READ isCosyVoiceMode NOTIFY activeProviderChanged)
     Q_PROPERTY(QString version READ version CONSTANT)
 
 public:
@@ -35,6 +37,7 @@ public:
     QVariantList voices() const;
     int activeProvider() const;
     bool isCozeMode() const;
+    bool isCosyVoiceMode() const;
     QString version() const;
 
     Q_INVOKABLE void setActiveProvider(int provider);
@@ -82,6 +85,7 @@ private:
     Config *m_config;
     QwenVoiceCloner *m_qwenCloner;
     CozeVoiceCloner *m_cozeCloner;
+    CosyVoiceVoiceCloner *m_cosyvoiceCloner;
     LogModel *m_logModel;
     QList<VoiceRecord *> m_voices;
     QString m_pendingDisplayName;
