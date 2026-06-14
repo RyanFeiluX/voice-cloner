@@ -4,57 +4,67 @@
 <context>
     <name>Application</name>
     <message>
-        <location filename="../src/app/Application.cpp" line="39"/>
+        <location filename="../src/app/Application.cpp" line="41"/>
         <source>VoiceCloner initialized</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/app/Application.cpp" line="127"/>
+        <location filename="../src/app/Application.cpp" line="140"/>
         <source>Switched to provider: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/app/Application.cpp" line="152"/>
+        <location filename="../src/app/Application.cpp" line="165"/>
         <source>Clone request: provider=%1, model=%2, name=%3, display=%4, gender=%5, lang=%6, file=%7</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/app/Application.cpp" line="162"/>
+        <location filename="../src/app/Application.cpp" line="175"/>
         <source>Removed voice: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/app/Application.cpp" line="177"/>
+        <location filename="../src/app/Application.cpp" line="190"/>
         <source>Exported %1 voices to %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/app/Application.cpp" line="196"/>
+        <location filename="../src/app/Application.cpp" line="209"/>
         <source>Imported %1 voices from %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/app/Application.cpp" line="213"/>
+        <location filename="../src/app/Application.cpp" line="226"/>
         <source>Voice created: %1 (model=%2, display=%3, gender=%4)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/app/Application.cpp" line="238"/>
+        <location filename="../src/app/Application.cpp" line="251"/>
         <source>Loaded %1 saved voices</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/app/Application.cpp" line="263"/>
+        <location filename="../src/app/Application.cpp" line="276"/>
         <source>Listing online voices...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/app/Application.cpp" line="269"/>
+        <location filename="../src/app/Application.cpp" line="282"/>
         <source>Deleting online voice: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/app/Application.cpp" line="281"/>
+        <location filename="../src/app/Application.cpp" line="288"/>
+        <source>Preview request: voice=%1, model=%2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/app/Application.cpp" line="294"/>
+        <source>Preview ready: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/app/Application.cpp" line="306"/>
         <source>Online voice deleted: %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -146,8 +156,9 @@
     <name>CozeVoiceCloner</name>
     <message>
         <location filename="../src/core/CozeVoiceCloner.cpp" line="44"/>
-        <location filename="../src/core/CozeVoiceCloner.cpp" line="141"/>
-        <location filename="../src/core/CozeVoiceCloner.cpp" line="154"/>
+        <location filename="../src/core/CozeVoiceCloner.cpp" line="142"/>
+        <location filename="../src/core/CozeVoiceCloner.cpp" line="155"/>
+        <location filename="../src/core/CozeVoiceCloner.cpp" line="301"/>
         <source>Already processing a request</source>
         <translation type="unfinished"></translation>
     </message>
@@ -172,28 +183,59 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/CozeVoiceCloner.cpp" line="145"/>
+        <location filename="../src/core/CozeVoiceCloner.cpp" line="146"/>
         <source>Coze does not support listing voices via API</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/CozeVoiceCloner.cpp" line="158"/>
+        <location filename="../src/core/CozeVoiceCloner.cpp" line="159"/>
         <source>Coze does not support deleting voices via API</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/CozeVoiceCloner.cpp" line="159"/>
+        <location filename="../src/core/CozeVoiceCloner.cpp" line="160"/>
         <source>Coze API does not support voice deletion</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/CozeVoiceCloner.cpp" line="232"/>
+        <location filename="../src/core/CozeVoiceCloner.cpp" line="194"/>
+        <location filename="../src/core/CozeVoiceCloner.cpp" line="208"/>
+        <source>Preview failed: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/CozeVoiceCloner.cpp" line="219"/>
+        <source>Preview audio URL: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/CozeVoiceCloner.cpp" line="276"/>
         <source>Created via Coze</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/CozeVoiceCloner.cpp" line="236"/>
+        <location filename="../src/core/CozeVoiceCloner.cpp" line="285"/>
         <source>Voice ID: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/CozeVoiceCloner.cpp" line="287"/>
+        <source>Preview audio: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/CozeVoiceCloner.cpp" line="307"/>
+        <source>Coze API key not configured</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/CozeVoiceCloner.cpp" line="312"/>
+        <source>Hello, this is your cloned voice preview.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/CozeVoiceCloner.cpp" line="315"/>
+        <source>--- Coze Voice Preview ---</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -289,7 +331,7 @@
     </message>
     <message>
         <location filename="../src/ui/qml/ProviderSelector.qml" line="36"/>
-        <source>Coze</source>
+        <source>Volcengine (Coze)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -372,6 +414,7 @@
         <location filename="../src/core/QwenVoiceCloner.cpp" line="45"/>
         <location filename="../src/core/QwenVoiceCloner.cpp" line="101"/>
         <location filename="../src/core/QwenVoiceCloner.cpp" line="134"/>
+        <location filename="../src/core/QwenVoiceCloner.cpp" line="168"/>
         <source>Already processing a request</source>
         <translation type="unfinished"></translation>
     </message>
@@ -397,42 +440,68 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/QwenVoiceCloner.cpp" line="184"/>
+        <location filename="../src/core/QwenVoiceCloner.cpp" line="173"/>
+        <source>Hello, this is your cloned voice preview.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/QwenVoiceCloner.cpp" line="180"/>
+        <source>--- DashScope Voice Preview ---</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/QwenVoiceCloner.cpp" line="230"/>
         <source>List failed: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/QwenVoiceCloner.cpp" line="244"/>
+        <location filename="../src/core/QwenVoiceCloner.cpp" line="290"/>
         <source>Listed %1 online voices</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/QwenVoiceCloner.cpp" line="262"/>
+        <location filename="../src/core/QwenVoiceCloner.cpp" line="308"/>
         <source>Delete failed: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/QwenVoiceCloner.cpp" line="268"/>
+        <location filename="../src/core/QwenVoiceCloner.cpp" line="314"/>
         <source>Deleted voice: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/QwenVoiceCloner.cpp" line="293"/>
+        <location filename="../src/core/QwenVoiceCloner.cpp" line="331"/>
+        <source>Preview failed: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/QwenVoiceCloner.cpp" line="348"/>
+        <location filename="../src/core/QwenVoiceCloner.cpp" line="349"/>
+        <source>No audio URL in preview response</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/QwenVoiceCloner.cpp" line="354"/>
+        <source>Preview audio URL: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/QwenVoiceCloner.cpp" line="379"/>
         <source>Request failed: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/QwenVoiceCloner.cpp" line="311"/>
+        <location filename="../src/core/QwenVoiceCloner.cpp" line="397"/>
         <source>Created via %1 (%2)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/QwenVoiceCloner.cpp" line="315"/>
+        <location filename="../src/core/QwenVoiceCloner.cpp" line="401"/>
         <source>Voice ID: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/QwenVoiceCloner.cpp" line="319"/>
+        <location filename="../src/core/QwenVoiceCloner.cpp" line="405"/>
         <source>Fallback mode: %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -527,21 +596,31 @@
     </message>
     <message>
         <location filename="../src/ui/qml/SettingsDialog.qml" line="100"/>
-        <source>About</source>
+        <source>Language</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/ui/qml/SettingsDialog.qml" line="106"/>
+        <source>UI Language:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/qml/SettingsDialog.qml" line="117"/>
+        <source>About</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/qml/SettingsDialog.qml" line="123"/>
         <source>Voice Cloner v</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/qml/SettingsDialog.qml" line="107"/>
+        <location filename="../src/ui/qml/SettingsDialog.qml" line="124"/>
         <source>Qt Framework — LGPLv3 Licensed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/qml/SettingsDialog.qml" line="110"/>
+        <location filename="../src/ui/qml/SettingsDialog.qml" line="127"/>
         <source>View Qt License (LGPLv3)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -549,32 +628,32 @@
 <context>
     <name>VoiceListView</name>
     <message>
-        <location filename="../src/ui/qml/VoiceListView.qml" line="35"/>
+        <location filename="../src/ui/qml/VoiceListView.qml" line="50"/>
         <source>#</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/qml/VoiceListView.qml" line="47"/>
+        <location filename="../src/ui/qml/VoiceListView.qml" line="62"/>
         <source>Voice #</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/qml/VoiceListView.qml" line="56"/>
+        <location filename="../src/ui/qml/VoiceListView.qml" line="71"/>
         <source>Unknown model</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/qml/VoiceListView.qml" line="77"/>
+        <location filename="../src/ui/qml/VoiceListView.qml" line="101"/>
         <source>Copy Voice ID</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/qml/VoiceListView.qml" line="84"/>
+        <location filename="../src/ui/qml/VoiceListView.qml" line="108"/>
         <source>Delete</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/ui/qml/VoiceListView.qml" line="101"/>
+        <location filename="../src/ui/qml/VoiceListView.qml" line="128"/>
         <source>No cloned voices yet.
 Select audio and click Clone Voice.</source>
         <translation type="unfinished"></translation>
@@ -645,6 +724,29 @@ Select audio and click Clone Voice.</source>
     <message>
         <location filename="../src/ui/qml/VoiceManagerDialog.qml" line="272"/>
         <source>This action cannot be undone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>VoicePreview</name>
+    <message>
+        <location filename="../src/ui/qml/VoicePreview.qml" line="20"/>
+        <source>Play</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/qml/VoicePreview.qml" line="20"/>
+        <source>Preview</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/qml/VoicePreview.qml" line="51"/>
+        <source>Playing...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/qml/VoicePreview.qml" line="66"/>
+        <source>Playback error</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

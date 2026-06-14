@@ -4,57 +4,67 @@
 <context>
     <name>Application</name>
     <message>
-        <location filename="../src/app/Application.cpp" line="39"/>
+        <location filename="../src/app/Application.cpp" line="41"/>
         <source>VoiceCloner initialized</source>
         <translation>VoiceCloner 已初始化</translation>
     </message>
     <message>
-        <location filename="../src/app/Application.cpp" line="127"/>
+        <location filename="../src/app/Application.cpp" line="140"/>
         <source>Switched to provider: %1</source>
         <translation>已切换至服务商：%1</translation>
     </message>
     <message>
-        <location filename="../src/app/Application.cpp" line="152"/>
+        <location filename="../src/app/Application.cpp" line="165"/>
         <source>Clone request: provider=%1, model=%2, name=%3, display=%4, gender=%5, lang=%6, file=%7</source>
         <translation>克隆请求：服务商=%1，模型=%2，名称=%3，显示名=%4，性别=%5，语言=%6，文件=%7</translation>
     </message>
     <message>
-        <location filename="../src/app/Application.cpp" line="162"/>
+        <location filename="../src/app/Application.cpp" line="175"/>
         <source>Removed voice: %1</source>
         <translation>已删除音色：%1</translation>
     </message>
     <message>
-        <location filename="../src/app/Application.cpp" line="177"/>
+        <location filename="../src/app/Application.cpp" line="190"/>
         <source>Exported %1 voices to %2</source>
         <translation>已导出 %1 个音色至 %2</translation>
     </message>
     <message>
-        <location filename="../src/app/Application.cpp" line="196"/>
+        <location filename="../src/app/Application.cpp" line="209"/>
         <source>Imported %1 voices from %2</source>
         <translation>已从 %2 导入 %1 个音色</translation>
     </message>
     <message>
-        <location filename="../src/app/Application.cpp" line="213"/>
+        <location filename="../src/app/Application.cpp" line="226"/>
         <source>Voice created: %1 (model=%2, display=%3, gender=%4)</source>
         <translation>音色已创建：%1（模型=%2，显示名=%3，性别=%4）</translation>
     </message>
     <message>
-        <location filename="../src/app/Application.cpp" line="238"/>
+        <location filename="../src/app/Application.cpp" line="251"/>
         <source>Loaded %1 saved voices</source>
         <translation>已加载 %1 个已保存的音色</translation>
     </message>
     <message>
-        <location filename="../src/app/Application.cpp" line="263"/>
+        <location filename="../src/app/Application.cpp" line="276"/>
         <source>Listing online voices...</source>
         <translation>正在获取在线音色列表...</translation>
     </message>
     <message>
-        <location filename="../src/app/Application.cpp" line="269"/>
+        <location filename="../src/app/Application.cpp" line="282"/>
         <source>Deleting online voice: %1</source>
         <translation>正在删除在线音色：%1</translation>
     </message>
     <message>
-        <location filename="../src/app/Application.cpp" line="281"/>
+        <location filename="../src/app/Application.cpp" line="288"/>
+        <source>Preview request: voice=%1, model=%2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/app/Application.cpp" line="294"/>
+        <source>Preview ready: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/app/Application.cpp" line="306"/>
         <source>Online voice deleted: %1</source>
         <translation>在线音色已删除：%1</translation>
     </message>
@@ -146,8 +156,9 @@
     <name>CozeVoiceCloner</name>
     <message>
         <location filename="../src/core/CozeVoiceCloner.cpp" line="44"/>
-        <location filename="../src/core/CozeVoiceCloner.cpp" line="141"/>
-        <location filename="../src/core/CozeVoiceCloner.cpp" line="154"/>
+        <location filename="../src/core/CozeVoiceCloner.cpp" line="142"/>
+        <location filename="../src/core/CozeVoiceCloner.cpp" line="155"/>
+        <location filename="../src/core/CozeVoiceCloner.cpp" line="301"/>
         <source>Already processing a request</source>
         <translation>正在处理请求中，请稍候</translation>
     </message>
@@ -172,29 +183,60 @@
         <translation>打开音频文件失败</translation>
     </message>
     <message>
-        <location filename="../src/core/CozeVoiceCloner.cpp" line="145"/>
+        <location filename="../src/core/CozeVoiceCloner.cpp" line="146"/>
         <source>Coze does not support listing voices via API</source>
         <translation>Coze 不支持通过 API 获取音色列表</translation>
     </message>
     <message>
-        <location filename="../src/core/CozeVoiceCloner.cpp" line="158"/>
+        <location filename="../src/core/CozeVoiceCloner.cpp" line="159"/>
         <source>Coze does not support deleting voices via API</source>
         <translation>Coze 不支持通过 API 删除音色</translation>
     </message>
     <message>
-        <location filename="../src/core/CozeVoiceCloner.cpp" line="159"/>
+        <location filename="../src/core/CozeVoiceCloner.cpp" line="160"/>
         <source>Coze API does not support voice deletion</source>
         <translation>Coze API 不支持音色删除</translation>
     </message>
     <message>
-        <location filename="../src/core/CozeVoiceCloner.cpp" line="232"/>
+        <location filename="../src/core/CozeVoiceCloner.cpp" line="194"/>
+        <location filename="../src/core/CozeVoiceCloner.cpp" line="208"/>
+        <source>Preview failed: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/CozeVoiceCloner.cpp" line="219"/>
+        <source>Preview audio URL: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/CozeVoiceCloner.cpp" line="276"/>
         <source>Created via Coze</source>
         <translation>通过 Coze 创建</translation>
     </message>
     <message>
-        <location filename="../src/core/CozeVoiceCloner.cpp" line="236"/>
+        <location filename="../src/core/CozeVoiceCloner.cpp" line="285"/>
         <source>Voice ID: %1</source>
         <translation>音色 ID：%1</translation>
+    </message>
+    <message>
+        <location filename="../src/core/CozeVoiceCloner.cpp" line="287"/>
+        <source>Preview audio: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/CozeVoiceCloner.cpp" line="307"/>
+        <source>Coze API key not configured</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/CozeVoiceCloner.cpp" line="312"/>
+        <source>Hello, this is your cloned voice preview.</source>
+        <translation>你好，这是你的克隆声音预览。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/CozeVoiceCloner.cpp" line="315"/>
+        <source>--- Coze Voice Preview ---</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -289,8 +331,8 @@
     </message>
     <message>
         <location filename="../src/ui/qml/ProviderSelector.qml" line="36"/>
-        <source>Coze</source>
-        <translation>Coze</translation>
+        <source>Volcengine (Coze)</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/ui/qml/ProviderSelector.qml" line="43"/>
@@ -372,6 +414,7 @@
         <location filename="../src/core/QwenVoiceCloner.cpp" line="45"/>
         <location filename="../src/core/QwenVoiceCloner.cpp" line="101"/>
         <location filename="../src/core/QwenVoiceCloner.cpp" line="134"/>
+        <location filename="../src/core/QwenVoiceCloner.cpp" line="168"/>
         <source>Already processing a request</source>
         <translation>正在处理请求中，请稍候</translation>
     </message>
@@ -397,42 +440,68 @@
         <translation>音频文件：%1（%2，%3 字节 base64）</translation>
     </message>
     <message>
-        <location filename="../src/core/QwenVoiceCloner.cpp" line="184"/>
+        <location filename="../src/core/QwenVoiceCloner.cpp" line="173"/>
+        <source>Hello, this is your cloned voice preview.</source>
+        <translation>你好，这是你的克隆声音预览。</translation>
+    </message>
+    <message>
+        <location filename="../src/core/QwenVoiceCloner.cpp" line="180"/>
+        <source>--- DashScope Voice Preview ---</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/QwenVoiceCloner.cpp" line="230"/>
         <source>List failed: </source>
         <translation>获取列表失败：</translation>
     </message>
     <message>
-        <location filename="../src/core/QwenVoiceCloner.cpp" line="244"/>
+        <location filename="../src/core/QwenVoiceCloner.cpp" line="290"/>
         <source>Listed %1 online voices</source>
         <translation>已获取 %1 个在线音色</translation>
     </message>
     <message>
-        <location filename="../src/core/QwenVoiceCloner.cpp" line="262"/>
+        <location filename="../src/core/QwenVoiceCloner.cpp" line="308"/>
         <source>Delete failed: </source>
         <translation>删除失败：</translation>
     </message>
     <message>
-        <location filename="../src/core/QwenVoiceCloner.cpp" line="268"/>
+        <location filename="../src/core/QwenVoiceCloner.cpp" line="314"/>
         <source>Deleted voice: %1</source>
         <translation>已删除音色：%1</translation>
     </message>
     <message>
-        <location filename="../src/core/QwenVoiceCloner.cpp" line="293"/>
+        <location filename="../src/core/QwenVoiceCloner.cpp" line="331"/>
+        <source>Preview failed: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/QwenVoiceCloner.cpp" line="348"/>
+        <location filename="../src/core/QwenVoiceCloner.cpp" line="349"/>
+        <source>No audio URL in preview response</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/QwenVoiceCloner.cpp" line="354"/>
+        <source>Preview audio URL: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/QwenVoiceCloner.cpp" line="379"/>
         <source>Request failed: </source>
         <translation>请求失败：</translation>
     </message>
     <message>
-        <location filename="../src/core/QwenVoiceCloner.cpp" line="311"/>
+        <location filename="../src/core/QwenVoiceCloner.cpp" line="397"/>
         <source>Created via %1 (%2)</source>
         <translation>通过 %1 创建（%2）</translation>
     </message>
     <message>
-        <location filename="../src/core/QwenVoiceCloner.cpp" line="315"/>
+        <location filename="../src/core/QwenVoiceCloner.cpp" line="401"/>
         <source>Voice ID: %1</source>
         <translation>音色 ID：%1</translation>
     </message>
     <message>
-        <location filename="../src/core/QwenVoiceCloner.cpp" line="319"/>
+        <location filename="../src/core/QwenVoiceCloner.cpp" line="405"/>
         <source>Fallback mode: %1</source>
         <translation>回退模式：%1</translation>
     </message>
@@ -527,21 +596,31 @@
     </message>
     <message>
         <location filename="../src/ui/qml/SettingsDialog.qml" line="100"/>
+        <source>Language</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/qml/SettingsDialog.qml" line="106"/>
+        <source>UI Language:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/qml/SettingsDialog.qml" line="117"/>
         <source>About</source>
         <translation>关于</translation>
     </message>
     <message>
-        <location filename="../src/ui/qml/SettingsDialog.qml" line="106"/>
+        <location filename="../src/ui/qml/SettingsDialog.qml" line="123"/>
         <source>Voice Cloner v</source>
         <translation>Voice Cloner v</translation>
     </message>
     <message>
-        <location filename="../src/ui/qml/SettingsDialog.qml" line="107"/>
+        <location filename="../src/ui/qml/SettingsDialog.qml" line="124"/>
         <source>Qt Framework — LGPLv3 Licensed</source>
         <translation>Qt 框架 — LGPLv3 许可证</translation>
     </message>
     <message>
-        <location filename="../src/ui/qml/SettingsDialog.qml" line="110"/>
+        <location filename="../src/ui/qml/SettingsDialog.qml" line="127"/>
         <source>View Qt License (LGPLv3)</source>
         <translation>查看 Qt 许可证 (LGPLv3)</translation>
     </message>
@@ -549,32 +628,32 @@
 <context>
     <name>VoiceListView</name>
     <message>
-        <location filename="../src/ui/qml/VoiceListView.qml" line="35"/>
+        <location filename="../src/ui/qml/VoiceListView.qml" line="50"/>
         <source>#</source>
         <translation>#</translation>
     </message>
     <message>
-        <location filename="../src/ui/qml/VoiceListView.qml" line="47"/>
+        <location filename="../src/ui/qml/VoiceListView.qml" line="62"/>
         <source>Voice #</source>
         <translation>音色 #</translation>
     </message>
     <message>
-        <location filename="../src/ui/qml/VoiceListView.qml" line="56"/>
+        <location filename="../src/ui/qml/VoiceListView.qml" line="71"/>
         <source>Unknown model</source>
         <translation>未知模型</translation>
     </message>
     <message>
-        <location filename="../src/ui/qml/VoiceListView.qml" line="77"/>
+        <location filename="../src/ui/qml/VoiceListView.qml" line="101"/>
         <source>Copy Voice ID</source>
         <translation>复制音色 ID</translation>
     </message>
     <message>
-        <location filename="../src/ui/qml/VoiceListView.qml" line="84"/>
+        <location filename="../src/ui/qml/VoiceListView.qml" line="108"/>
         <source>Delete</source>
         <translation>删除</translation>
     </message>
     <message>
-        <location filename="../src/ui/qml/VoiceListView.qml" line="101"/>
+        <location filename="../src/ui/qml/VoiceListView.qml" line="128"/>
         <source>No cloned voices yet.
 Select audio and click Clone Voice.</source>
         <translation>暂无克隆音色。
@@ -647,6 +726,29 @@ Select audio and click Clone Voice.</source>
         <location filename="../src/ui/qml/VoiceManagerDialog.qml" line="272"/>
         <source>This action cannot be undone.</source>
         <translation>此操作无法撤销。</translation>
+    </message>
+</context>
+<context>
+    <name>VoicePreview</name>
+    <message>
+        <location filename="../src/ui/qml/VoicePreview.qml" line="20"/>
+        <source>Play</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/qml/VoicePreview.qml" line="20"/>
+        <source>Preview</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/qml/VoicePreview.qml" line="51"/>
+        <source>Playing...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/qml/VoicePreview.qml" line="66"/>
+        <source>Playback error</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
