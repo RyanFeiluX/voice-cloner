@@ -128,12 +128,58 @@ if(WIN32)
         COMMAND "${CMAKE_COMMAND}" -E echo "Run windeployqt to package Qt DLLs:"
         COMMAND "${CMAKE_COMMAND}" -E echo "  windeployqt --qmldir ${CMAKE_BINARY_DIR}/VoiceCloner/qml $<TARGET_FILE:${PROJECT_NAME}>"
     )
-    # Copy missing QtMultimedia QML plugin (windeployqt misses it due to qmlimportscanner issue)
+    # Copy QML modules that windeployqt misses
     add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
         COMMAND "${CMAKE_COMMAND}" -E copy_directory
             "${QT_INSTALL_PREFIX}/qml/QtMultimedia"
             "$<TARGET_FILE_DIR:${PROJECT_NAME}>/qml/QtMultimedia"
+        COMMAND "${CMAKE_COMMAND}" -E copy_directory
+            "${QT_INSTALL_PREFIX}/qml/QtQuick"
+            "$<TARGET_FILE_DIR:${PROJECT_NAME}>/qml/QtQuick"
+        COMMAND "${CMAKE_COMMAND}" -E copy_directory
+            "${QT_INSTALL_PREFIX}/qml/QtQml"
+            "$<TARGET_FILE_DIR:${PROJECT_NAME}>/qml/QtQml"
+        COMMAND "${CMAKE_COMMAND}" -E copy_directory
+            "${QT_INSTALL_PREFIX}/qml/QML"
+            "$<TARGET_FILE_DIR:${PROJECT_NAME}>/qml/QML"
     )
+    # Copy QML backend DLLs that windeployqt misses (needed by QML plugin modules)
+    set(QML_BACKEND_DLLS
+        Qt6QuickControls2.dll
+        Qt6QuickControls2Basic.dll
+        Qt6QuickControls2BasicStyleImpl.dll
+        Qt6QuickControls2FluentWinUI3StyleImpl.dll
+        Qt6QuickControls2Fusion.dll
+        Qt6QuickControls2FusionStyleImpl.dll
+        Qt6QuickControls2Imagine.dll
+        Qt6QuickControls2ImagineStyleImpl.dll
+        Qt6QuickControls2Impl.dll
+        Qt6QuickControls2Material.dll
+        Qt6QuickControls2MaterialStyleImpl.dll
+        Qt6QuickControls2Universal.dll
+        Qt6QuickControls2UniversalStyleImpl.dll
+        Qt6QuickControls2WindowsStyleImpl.dll
+        Qt6QuickDialogs2.dll
+        Qt6QuickDialogs2QuickImpl.dll
+        Qt6QuickDialogs2Utils.dll
+        Qt6QuickEffects.dll
+        Qt6QuickLayouts.dll
+        Qt6QuickParticles.dll
+        Qt6QuickShapes.dll
+        Qt6QuickShapesDesignHelpers.dll
+        Qt6QuickTemplates2.dll
+        Qt6QuickTimeline.dll
+        Qt6QuickTimelineBlendTrees.dll
+        Qt6QuickVectorImage.dll
+        Qt6QuickVectorImageHelpers.dll
+    )
+    foreach(DLL ${QML_BACKEND_DLLS})
+        add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+            COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                "${QT_INSTALL_PREFIX}/bin/${DLL}"
+                "$<TARGET_FILE_DIR:${PROJECT_NAME}>/${DLL}"
+        )
+    endforeach()
     # Copy multimedia backend plugins
     add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
         COMMAND "${CMAKE_COMMAND}" -E make_directory
