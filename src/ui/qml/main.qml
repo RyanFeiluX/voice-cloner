@@ -52,23 +52,48 @@ ApplicationWindow {
 
             Item { Layout.fillWidth: true }
 
-            ToolButton {
+            Button {
+                id: manageBtn
                 text: qsTr("Manage Voices")
                 onClicked: voiceManagerDialog.open()
+                Layout.alignment: Qt.AlignVCenter
+                leftPadding: 14
+                rightPadding: 14
+                topPadding: 6
+                bottomPadding: 6
                 contentItem: Label {
                     text: qsTr("Manage Voices")
                     color: "white"
                     font.pixelSize: 13
+                    verticalAlignment: Text.AlignVCenter
+                    horizontalAlignment: Text.AlignHCenter
+                }
+                background: Rectangle {
+                    color: manageBtn.hovered ? Qt.rgba(1, 1, 1, 0.15) : "transparent"
+                    radius: 4
                 }
             }
 
-            ToolButton {
+            Button {
+                id: settingsBtn
                 text: qsTr("\u2699 Settings")
                 onClicked: settingsDialog.open()
+                Layout.alignment: Qt.AlignVCenter
+                Layout.rightMargin: 8
+                leftPadding: 14
+                rightPadding: 14
+                topPadding: 6
+                bottomPadding: 6
                 contentItem: Label {
                     text: qsTr("\u2699 Settings")
                     color: "white"
                     font.pixelSize: 13
+                    verticalAlignment: Text.AlignVCenter
+                    horizontalAlignment: Text.AlignHCenter
+                }
+                background: Rectangle {
+                    color: settingsBtn.hovered ? Qt.rgba(1, 1, 1, 0.15) : "transparent"
+                    radius: 4
                 }
             }
         }

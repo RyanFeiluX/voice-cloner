@@ -37,9 +37,9 @@ Source: "..\build_release\bin\tls\*"; DestDir: "{app}\tls"; Flags: ignoreversion
 Source: "..\build_release\bin\generic\*"; DestDir: "{app}\generic"; Flags: ignoreversion
 
 [Icons]
-Name: "{group}\VoiceCloner"; Filename: "{app}\VoiceCloner.exe"; IconFilename: "{app}\VoiceCloner.exe"
-Name: "{group}\{cm:UninstallProgram,VoiceCloner}"; Filename: "{uninstallexe}"
-Name: "{commondesktop}\VoiceCloner"; Filename: "{app}\VoiceCloner.exe"; IconFilename: "{app}\VoiceCloner.exe"; Tasks: desktopicon
+Name: "{commonprograms}\VoiceCloner"; Filename: "{app}\VoiceCloner.exe"
+Name: "{commonprograms}\Uninstall VoiceCloner"; Filename: "{uninstallexe}"
+Name: "{commondesktop}\VoiceCloner"; Filename: "{app}\VoiceCloner.exe"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\VoiceCloner.exe"; Description: "{cm:LaunchProgram,VoiceCloner}"; Flags: nowait postinstall skipifsilent
