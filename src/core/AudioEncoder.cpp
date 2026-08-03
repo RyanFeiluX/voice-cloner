@@ -72,3 +72,36 @@ QString AudioEncoder::cozeAudioFormat(const QString &filePath) const
     if (suffix == "pcm") return "pcm";
     return "mp3";
 }
+
+bool AudioEncoder::isVideoFile(const QString &filePath) const
+{
+    QFileInfo info(filePath);
+    QString suffix = info.suffix().toLower();
+    return m_videoExtensions.contains(suffix);
+}
+
+bool AudioEncoder::validateVideoFile(const QString &filePath, QString &errorOut) const
+{
+    QFileInfo info(filePath);
+    if (!info.exists()) {
+        errorOut = QObject::tr("File does not exist");
+        return false;
+    }
+
+    if (!isVideoFile(filePath)) {
+        errorOut = QObject::tr("Unsupported video format: .%1. Supported: MP4, MKV, AVI, MOV, FLV, WebM, WMV").arg(info.suffix());
+        return false;
+    }
+
+    if (info.size() > 500 * 1024 * 1024) {
+        errorOut = QObject::tr("Video file exceeds 500 MB limit");
+        return false;
+    }
+
+    if (info.size() < 1024) {
+        errorOut = QObject::tr("File is too small");
+        return false;
+    }
+
+    return true;
+}

@@ -9,8 +9,18 @@
 #include "src/core/CozeVoiceCloner.h"
 #include "src/core/CosyVoiceVoiceCloner.h"
 #include "src/core/LogModel.h"
+#include "src/core/MediaExtractor.h"
 #include "src/app/Config.h"
 #include "version.h"
+
+struct CloneRequestParams {
+    QString targetModel;
+    QString preferredName;
+    QString displayName;
+    QString gender;
+    QString language;
+    QString text;
+};
 
 class Application : public QObject {
     Q_OBJECT
@@ -22,6 +32,7 @@ class Application : public QObject {
     Q_PROPERTY(bool isCozeMode READ isCozeMode NOTIFY activeProviderChanged)
     Q_PROPERTY(bool isCosyVoiceMode READ isCosyVoiceMode NOTIFY activeProviderChanged)
     Q_PROPERTY(QString version READ version CONSTANT)
+    Q_PROPERTY(bool ffmpegAvailable READ ffmpegAvailable NOTIFY ffmpegAvailableChanged)
 
 public:
     explicit Application(QObject *parent = nullptr);
@@ -39,6 +50,7 @@ public:
     bool isCozeMode() const;
     bool isCosyVoiceMode() const;
     QString version() const;
+    bool ffmpegAvailable() const;
 
     Q_INVOKABLE void setActiveProvider(int provider);
 
@@ -69,6 +81,7 @@ signals:
     void onlineVoiceDeleted(const QString &voiceId, bool success, const QString &errorMessage);
     void activeProviderChanged();
     void previewReady(const QString &audioUrl);
+    void ffmpegAvailableChanged();
 
 private slots:
     void onVoiceCreated(const CloneResult &result);
@@ -76,22 +89,34 @@ private slots:
     void onVoiceListReceived(const QVariantList &voices);
     void onVoiceDeleted(const QString &voiceId, bool success, const QString &errorMessage);
     void onPreviewReady(const QString &audioUrl);
+    void onExtractionFinished(const QString &audioFilePath);
+    void onExtractionFailed(const QString &errorMessage);
+
+    void onDurationReady(double durationSec);
+    void onDurationCheckFailed(const QString &error);
+    void onTrimFinished(const QString &outputPath);
+    void onTrimFailed(const QString &error);
 
 private:
     void loadVoices();
     void saveVoices();
     VoiceCloner* activeCloner() const;
+    void checkAndTrimAudio(const QString &audioFilePath);
+    void proceedWithClone(const QString &audioFilePath);
 
     Config *m_config;
     QwenVoiceCloner *m_qwenCloner;
     CozeVoiceCloner *m_cozeCloner;
     CosyVoiceVoiceCloner *m_cosyvoiceCloner;
     LogModel *m_logModel;
+    MediaExtractor *m_mediaExtractor;
     QList<VoiceRecord *> m_voices;
     QString m_pendingDisplayName;
     QString m_pendingGender;
+    CloneRequestParams m_pendingCloneParams;
     ProviderType m_activeProvider = ProviderType::Qwen;
     QTranslator *m_translator = nullptr;
     QTranslator *m_initialTranslator = nullptr;
     QQmlApplicationEngine *m_engine = nullptr;
+    QString m_pendingAudioPath;
 };

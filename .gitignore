@@ -3,3 +3,4 @@ build_*/
 innosetup-*.exe
 nul
 installer/
+.trae/

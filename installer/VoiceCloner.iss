@@ -25,6 +25,8 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [Files]
 Source: "..\build_release\bin\VoiceCloner.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\build_release\bin\ffmpeg.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\build_release\bin\ffprobe.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\build_release\bin\*.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\build_release\bin\translations\*.qm"; DestDir: "{app}\translations"; Flags: ignoreversion
 Source: "..\build_release\bin\platforms\*"; DestDir: "{app}\platforms"; Flags: ignoreversion

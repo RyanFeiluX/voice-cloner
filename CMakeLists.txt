@@ -46,6 +46,7 @@ set(SOURCES
     src/core/CosyVoiceVoiceCloner.cpp
     src/core/AudioEncoder.cpp
     src/core/LogModel.cpp
+    src/core/MediaExtractor.cpp
     src/network/HttpClient.cpp
 )
 
@@ -59,6 +60,7 @@ set(HEADERS
     src/core/CosyVoiceVoiceCloner.h
     src/core/AudioEncoder.h
     src/core/LogModel.h
+    src/core/MediaExtractor.h
     src/network/HttpClient.h
     include/Types.h
 )
@@ -190,6 +192,43 @@ if(WIN32)
         COMMAND "${CMAKE_COMMAND}" -E copy_if_different
             "${QT_INSTALL_PREFIX}/plugins/multimedia/windowsmediaplugin.dll"
             "$<TARGET_FILE_DIR:${PROJECT_NAME}>/multimedia/windowsmediaplugin.dll"
+    )
+
+    # Copy ffmpeg.exe, ffprobe.exe, and required DLLs for video audio extraction
+    set(FFMPEG_TOOLS_DIR "${CMAKE_SOURCE_DIR}/tools")
+    set(FFMPEG_RUNTIME_DEST "$<TARGET_FILE_DIR:${PROJECT_NAME}>")
+    add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+            "${FFMPEG_TOOLS_DIR}/ffmpeg.exe"
+            "${FFMPEG_RUNTIME_DEST}/ffmpeg.exe"
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+            "${FFMPEG_TOOLS_DIR}/ffprobe.exe"
+            "${FFMPEG_RUNTIME_DEST}/ffprobe.exe"
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+            "${FFMPEG_TOOLS_DIR}/avcodec-61.dll"
+            "${FFMPEG_RUNTIME_DEST}/avcodec-61.dll"
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+            "${FFMPEG_TOOLS_DIR}/avformat-61.dll"
+            "${FFMPEG_RUNTIME_DEST}/avformat-61.dll"
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+            "${FFMPEG_TOOLS_DIR}/avutil-59.dll"
+            "${FFMPEG_RUNTIME_DEST}/avutil-59.dll"
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+            "${FFMPEG_TOOLS_DIR}/avdevice-61.dll"
+            "${FFMPEG_RUNTIME_DEST}/avdevice-61.dll"
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+            "${FFMPEG_TOOLS_DIR}/avfilter-10.dll"
+            "${FFMPEG_RUNTIME_DEST}/avfilter-10.dll"
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+            "${FFMPEG_TOOLS_DIR}/postproc-58.dll"
+            "${FFMPEG_RUNTIME_DEST}/postproc-58.dll"
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+            "${FFMPEG_TOOLS_DIR}/swresample-5.dll"
+            "${FFMPEG_RUNTIME_DEST}/swresample-5.dll"
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+            "${FFMPEG_TOOLS_DIR}/swscale-8.dll"
+            "${FFMPEG_RUNTIME_DEST}/swscale-8.dll"
+        COMMENT "Copying ffmpeg runtime for video support"
     )
 endif()
 

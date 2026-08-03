@@ -1,6 +1,8 @@
 #include "src/app/Application.h"
+#include "src/core/AudioEncoder.h"
 #include <QQmlContext>
 #include <QFile>
+#include <QFileInfo>
 #include <QJsonDocument>
 #include <QJsonArray>
 #include <QStandardPaths>
@@ -16,6 +18,7 @@ Application::Application(QObject *parent)
     , m_cozeCloner(new CozeVoiceCloner(m_config, this))
     , m_cosyvoiceCloner(new CosyVoiceVoiceCloner(m_config, this))
     , m_logModel(new LogModel(this))
+    , m_mediaExtractor(new MediaExtractor(this))
 {
     connect(m_qwenCloner, &VoiceCloner::voiceCreated, this, &Application::onVoiceCreated);
     connect(m_qwenCloner, &VoiceCloner::error, this, &Application::onCloneError);
@@ -50,9 +53,26 @@ Application::Application(QObject *parent)
         m_logModel->append(level, cat, msg);
     });
 
+    connect(m_mediaExtractor, &MediaExtractor::extractionFinished,
+            this, &Application::onExtractionFinished);
+    connect(m_mediaExtractor, &MediaExtractor::extractionFailed,
+            this, &Application::onExtractionFailed);
+    connect(m_mediaExtractor, &MediaExtractor::availabilityChanged,
+            this, &Application::ffmpegAvailableChanged);
+
+    connect(m_mediaExtractor, &MediaExtractor::durationReady,
+            this, &Application::onDurationReady);
+    connect(m_mediaExtractor, &MediaExtractor::durationCheckFailed,
+            this, &Application::onDurationCheckFailed);
+    connect(m_mediaExtractor, &MediaExtractor::trimFinished,
+            this, &Application::onTrimFinished);
+    connect(m_mediaExtractor, &MediaExtractor::trimFailed,
+            this, &Application::onTrimFailed);
+
     m_logModel->append("INFO", "App", tr("VoiceCloner initialized"));
     loadVoices();
     emit activeProviderChanged();
+    emit ffmpegAvailableChanged();
 }
 
 Application::~Application() {}
@@ -148,6 +168,11 @@ bool Application::isCosyVoiceMode() const
     return m_activeProvider == ProviderType::CosyVoice;
 }
 
+bool Application::ffmpegAvailable() const
+{
+    return m_mediaExtractor && m_mediaExtractor->isAvailable();
+}
+
 void Application::setActiveProvider(int provider)
 {
     auto p = static_cast<ProviderType>(provider);
@@ -183,12 +208,100 @@ void Application::cloneVoice(
     const QString &language,
     const QString &text)
 {
+    AudioEncoder encoder;
+    if (encoder.isVideoFile(audioFilePath)) {
+        QString validationError;
+        if (!encoder.validateVideoFile(audioFilePath, validationError)) {
+            emit cloneError(validationError);
+            m_logModel->append("ERROR", "App", validationError);
+            return;
+        }
+
+        if (!ffmpegAvailable()) {
+            emit cloneError(tr("Cannot process video files: FFmpeg is not available. "
+                               "Please ensure the application is properly installed."));
+            m_logModel->append("ERROR", "App", "FFmpeg not available for video extraction");
+            return;
+        }
+
+        m_pendingCloneParams = {targetModel, preferredName, displayName, gender, language, text};
+        m_pendingDisplayName = displayName;
+        m_pendingGender = gender;
+
+        m_logModel->append("INFO", "App",
+            tr("Video file detected, extracting audio: %1").arg(QFileInfo(audioFilePath).fileName()));
+        m_mediaExtractor->extractAudio(audioFilePath);
+        return;
+    }
+
+    m_pendingCloneParams = {targetModel, preferredName, displayName, gender, language, text};
     m_pendingDisplayName = displayName;
     m_pendingGender = gender;
     m_logModel->append("INFO", "App",
         tr("Clone request: provider=%1, model=%2, name=%3, display=%4, gender=%5, lang=%6, file=%7")
             .arg(activeCloner()->providerName(), targetModel, preferredName, displayName, gender, language, QFileInfo(audioFilePath).fileName()));
-    activeCloner()->createVoice(audioFilePath, targetModel, preferredName, language, text);
+
+    checkAndTrimAudio(audioFilePath);
+}
+
+void Application::checkAndTrimAudio(const QString &audioFilePath)
+{
+    m_pendingAudioPath = audioFilePath;
+
+    if (!ffmpegAvailable()) {
+        m_logModel->append("WARN", "App", "FFmpeg not available, skipping duration check");
+        proceedWithClone(audioFilePath);
+        return;
+    }
+
+    m_logModel->append("INFO", "App", tr("Checking audio duration..."));
+    m_mediaExtractor->getAudioDuration(audioFilePath);
+}
+
+void Application::onDurationReady(double durationSec)
+{
+    double maxDuration = activeCloner()->maxAudioDurationSec();
+    QString durationStr = QString::number(durationSec, 'f', 1);
+    QString maxDurationStr = QString::number(maxDuration, 'f', 1);
+
+    m_logModel->append("INFO", "App",
+        tr("Audio duration: %1s, max allowed: %2s").arg(durationStr, maxDurationStr));
+
+    if (durationSec > maxDuration) {
+        m_logModel->append("INFO", "App",
+            tr("Audio exceeds max duration, trimming to %1s...").arg(maxDurationStr));
+        m_mediaExtractor->trimAudio(m_pendingAudioPath, maxDuration);
+    } else {
+        proceedWithClone(m_pendingAudioPath);
+    }
+}
+
+void Application::onDurationCheckFailed(const QString &error)
+{
+    m_logModel->append("WARN", "App",
+        tr("Duration check failed: %1. Proceeding with original audio.").arg(error));
+    proceedWithClone(m_pendingAudioPath);
+}
+
+void Application::onTrimFinished(const QString &outputPath)
+{
+    m_logModel->append("INFO", "App",
+        tr("Audio trimmed successfully, proceeding with clone..."));
+    proceedWithClone(outputPath);
+}
+
+void Application::onTrimFailed(const QString &error)
+{
+    m_logModel->append("WARN", "App",
+        tr("Audio trimming failed: %1. Proceeding with original audio.").arg(error));
+    proceedWithClone(m_pendingAudioPath);
+}
+
+void Application::proceedWithClone(const QString &audioFilePath)
+{
+    activeCloner()->createVoice(audioFilePath, m_pendingCloneParams.targetModel,
+                                m_pendingCloneParams.preferredName, m_pendingCloneParams.language,
+                                m_pendingCloneParams.text);
 }
 
 void Application::removeVoice(int index)
@@ -332,4 +445,19 @@ void Application::onVoiceDeleted(const QString &voiceId, bool success, const QSt
         m_logModel->append("ERROR", "App", QString("Failed to delete voice %1: %2").arg(voiceId, errorMessage));
     }
     emit onlineVoiceDeleted(voiceId, success, errorMessage);
+}
+
+void Application::onExtractionFinished(const QString &audioFilePath)
+{
+    m_logModel->append("INFO", "App",
+        tr("Audio extracted successfully: %1").arg(QFileInfo(audioFilePath).fileName()));
+
+    m_pendingAudioPath = audioFilePath;
+    checkAndTrimAudio(audioFilePath);
+}
+
+void Application::onExtractionFailed(const QString &errorMessage)
+{
+    emit cloneError(errorMessage);
+    m_logModel->append("ERROR", "App", errorMessage);
 }

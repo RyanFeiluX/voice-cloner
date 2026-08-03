@@ -18,6 +18,7 @@ public:
     QString providerName() const override;
     QStringList availableModels() const override;
     QStringList supportedLanguages() const override;
+    double maxAudioDurationSec() const override { return 60.0; }
 
     Q_INVOKABLE void createVoice(
         const QString &audioFilePath,

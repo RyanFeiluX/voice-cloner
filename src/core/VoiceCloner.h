@@ -8,6 +8,7 @@
 class VoiceCloner : public QObject {
     Q_OBJECT
     Q_PROPERTY(bool busy READ isBusy NOTIFY busyChanged)
+    Q_PROPERTY(double maxAudioDurationSec READ maxAudioDurationSec CONSTANT)
 
 public:
     explicit VoiceCloner(QObject *parent = nullptr) : QObject(parent) {}
@@ -17,6 +18,8 @@ public:
     virtual QString providerName() const = 0;
     virtual QStringList availableModels() const = 0;
     virtual QStringList supportedLanguages() const = 0;
+
+    virtual double maxAudioDurationSec() const { return 60.0; }
 
     Q_INVOKABLE virtual void createVoice(
         const QString &audioFilePath,

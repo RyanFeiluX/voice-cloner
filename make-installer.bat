@@ -2,15 +2,20 @@
 setlocal
 
 rem Set up Qt environment (use Qt 6.11.1 which has compiled binaries)
-set "PATH=D:\Qt\Tools\mingw1310_64\bin;D:\Qt\6.11.1\mingw_64\bin;%PATH%"
-set "CMAKE_PREFIX_PATH=D:\Qt\6.11.1\mingw_64"
+set "PATH=D:\Qt\6.11.1\mingw_64\bin;D:\Qt\Tools\mingw1310_64\bin;%PATH%"
 
 rem Clean and configure build directory
 if exist build_release rmdir /s /q build_release
 mkdir build_release
 cd build_release
 
-cmake -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release ..
+cmake -G "MinGW Makefiles" ^
+    -DCMAKE_BUILD_TYPE=Release ^
+    -DCMAKE_PREFIX_PATH=D:/Qt/6.11.1/mingw_64 ^
+    -DCMAKE_C_COMPILER=D:/Qt/Tools/mingw1310_64/bin/gcc.exe ^
+    -DCMAKE_CXX_COMPILER=D:/Qt/Tools/mingw1310_64/bin/g++.exe ^
+    -DCMAKE_RC_COMPILER=D:/Qt/Tools/mingw1310_64/bin/windres.exe ^
+    ..
 if %errorlevel% neq 0 (
     echo CMake configuration failed
     exit /b %errorlevel%
@@ -23,7 +28,6 @@ if %errorlevel% neq 0 exit /b %errorlevel%
 
 rem Run windeployqt without --qmldir and without debug tools
 rem The QML files are already in the build directory from CMake
-set "PATH=D:\Qt\Tools\mingw1310_64\bin;D:\Qt\6.11.1\mingw_64\bin;%PATH%"
 windeployqt --release --no-compiler-runtime --exclude-plugins qmltooling build_release/bin/VoiceCloner.exe
 
 rem Remove qmltooling directory if it was still created

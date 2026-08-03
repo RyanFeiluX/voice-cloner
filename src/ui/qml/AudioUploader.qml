@@ -133,8 +133,13 @@ ColumnLayout {
 
     FileDialog {
         id: fileDialog
-        title: qsTr("Select Audio File")
-        nameFilters: [qsTr("Audio files (*.wav *.mp3 *.m4a *.ogg *.aac *.pcm)"), qsTr("All files (*)")]
+        title: qsTr("Select Audio or Video File")
+        nameFilters: [
+            qsTr("Audio & Video files (*.wav *.mp3 *.m4a *.ogg *.aac *.pcm *.flac *.mp4 *.mkv *.avi *.mov *.flv *.webm *.wmv *.m4v *.3gp)"),
+            qsTr("Audio files (*.wav *.mp3 *.m4a *.ogg *.aac *.pcm *.flac)"),
+            qsTr("Video files (*.mp4 *.mkv *.avi *.mov *.flv *.webm *.wmv *.m4v *.3gp)"),
+            qsTr("All files (*)")
+        ]
         onAccepted: {
             var path = selectedFile.toString()
             if (Qt.platform.os === "windows") {
