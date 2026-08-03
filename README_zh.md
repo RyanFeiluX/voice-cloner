@@ -7,7 +7,9 @@
 ## 功能特性
 
 - 上传音频样本（建议 10–60 秒），通过云端平台创建 AI 克隆声音
-- 支持两个声音克隆平台：**Qwen (阿里 DashScope)** 和 **Coze (字节跳动火山引擎)**
+- 支持视频文件导入，自动提取音频进行克隆
+- 音频时长自动校验与截断，超过服务商限制时自动截取
+- 支持三个声音克隆平台：**Qwen (阿里 DashScope)**、**Coze (字节跳动火山引擎)** 和 **CosyVoice**
 - 通过 TTS 合成预览克隆声音
 - 本地声音记录管理（保存、加载、JSON 导入/导出）
 - 在线声音管理（列出/删除云端服务器上的声音）
@@ -19,16 +21,18 @@
 
 ## 支持的平台
 
-| 平台 | 语言 | 目标模型 |
-|---|---|---|
-| **Qwen (DashScope)** | zh, en, de, it, pt, es, ja, ko, fr, ru | qwen3-tts-vc-2026-01-22, qwen3-tts-vc-realtime-2026-01-15, qwen3-tts-vc-realtime-2025-11-27, qwen3.5-omni-plus-realtime, qwen3.5-omni-flash-realtime |
-| **Coze (火山引擎)** | zh, en, ja, es, id, pt | 无（不支持目标模型选择） |
+| 平台 | 语言 | 目标模型 | 最大音频时长 |
+|---|---|---|---|
+| **Qwen (DashScope)** | zh, en, de, it, pt, es, ja, ko, fr, ru | qwen3-tts-vc-2026-01-22, qwen3-tts-vc-realtime-2026-01-15, qwen3-tts-vc-realtime-2025-11-27, qwen3.5-omni-plus-realtime, qwen3.5-omni-flash-realtime | 60 秒 |
+| **Coze (火山引擎)** | zh, en, ja, es, id, pt | 无（不支持目标模型选择） | 30 秒 |
+| **CosyVoice** | zh, en | 无（不支持目标模型选择） | 60 秒 |
 
 ## 前置条件
 
 - **Qt 6.5+**，包含模块：Core, Quick, Qml, Network, Multimedia, LinguistTools
 - **CMake 3.16+**
 - **MinGW** (x64) 或 **MSVC** 编译器
+- **FFmpeg** (ffmpeg.exe, ffprobe.exe) 用于视频音频提取和时长检测
 - **Inno Setup 6**（构建安装包，可选）
 
 ## 构建
@@ -58,11 +62,11 @@ windeployqt --qmldir build_release/VoiceCloner/qml build_release/bin/VoiceCloner
    - Qwen/DashScope: `sk-...` 密钥
    - Coze: `pat_...` 个人访问令牌
 
-2. **选择平台**: 从平台下拉菜单中选择 "Qwen (DashScope)" 或 "Volcengine (Coze)"。
+2. **选择平台**: 从平台下拉菜单中选择 "Qwen (DashScope)"、"Volcengine (Coze)" 或 "CosyVoice"。
 
 3. **选择模型与语言**: 选择目标模型（仅 Qwen）和语言。
 
-4. **上传音频**: 点击"浏览..."选择音频文件（WAV、MP3、M4A、OGG、AAC、PCM；最大 10 MB）。
+4. **上传音频/视频**: 点击"浏览..."选择音频文件（WAV、MP3、M4A、OGG、AAC、PCM；最大 10 MB）或视频文件（MP4、MKV、AVI、MOV 等）。视频文件将自动提取音频；超过时长限制的音频将自动截断。
 
 5. **克隆**: 输入首选名称、显示名称、性别和可选转录文本（Coze），然后点击"克隆声音"。
 
@@ -89,6 +93,8 @@ voice-cloner/
 │   │   ├── VoiceCloner.h       # 平台抽象接口
 │   │   ├── QwenVoiceCloner.*   # Qwen/DashScope 实现
 │   │   ├── CozeVoiceCloner.*   # Coze 实现
+│   │   ├── CosyVoiceVoiceCloner.* # CosyVoice 实现
+│   │   ├── MediaExtractor.*    # 媒体提取（视频音频提取、时长检测、截断）
 │   │   ├── VoiceRecord.*       # 声音数据模型
 │   │   └── AudioEncoder.*      # 音频编码
 │   ├── network/
@@ -103,9 +109,13 @@ voice-cloner/
 
 ## 架构
 
-- **平台抽象**: `VoiceCloner` 抽象类定义了统一接口（`createVoice`、`listVoices`、`deleteVoice`、`previewVoice`）。具体实现类（`QwenVoiceCloner`、`CozeVoiceCloner`）处理各平台的 API 细节。
+- **平台抽象**: `VoiceCloner` 抽象类定义了统一接口（`createVoice`、`listVoices`、`deleteVoice`、`previewVoice`）。具体实现类（`QwenVoiceCloner`、`CozeVoiceCloner`、`CosyVoiceVoiceCloner`）处理各平台的 API 细节。
 
-- **数据流**: QML UI → `Application` (C++) → `VoiceCloner` 子类 → HTTP API → JSON 响应 → `CloneResult` 结构体 → `VoiceRecord`（持久化到 `voices.json`）。
+- **媒体处理**: `MediaExtractor` 类处理视频音频提取（使用 FFmpeg）和音频时长检测/截断（使用 ffprobe 和 ffmpeg）。
+
+- **时长限制**: 各服务商通过 `maxAudioDurationSec()` 定义最大音频时长：Qwen (60s)、Coze (30s)、CosyVoice (60s)。超长音频会自动截断到允许范围。
+
+- **数据流**: QML UI → `Application` (C++) → `MediaExtractor`（视频提取/音频截断）→ `VoiceCloner` 子类 → HTTP API → JSON 响应 → `CloneResult` 结构体 → `VoiceRecord`（持久化到 `voices.json`）。
 
 - **配置持久化**: API 密钥和设置通过 `QSettings` 存储在 `config.ini` 中。声音记录保存在 `voices.json`。
 

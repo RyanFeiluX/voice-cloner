@@ -7,7 +7,9 @@
 ## Features
 
 - Upload audio samples (10–60s recommended) to create AI-cloned voices via cloud providers
-- Support for two voice cloning platforms: **Qwen (Alibaba DashScope)** and **Coze (ByteDance Volcengine)**
+- Support video file import with automatic audio extraction for cloning
+- Automatic audio duration validation and trimming when exceeding provider limits
+- Support for three voice cloning platforms: **Qwen (Alibaba DashScope)**, **Coze (ByteDance Volcengine)**, and **CosyVoice**
 - Preview cloned voices through TTS synthesis
 - Local voice record management (save, load, import/export as JSON)
 - Online voice management (list/delete voices on provider servers)
@@ -19,16 +21,18 @@
 
 ## Supported Providers
 
-| Provider | Languages | Target Models |
-|---|---|---|
-| **Qwen (DashScope)** | zh, en, de, it, pt, es, ja, ko, fr, ru | qwen3-tts-vc-2026-01-22, qwen3-tts-vc-realtime-2026-01-15, qwen3-tts-vc-realtime-2025-11-27, qwen3.5-omni-plus-realtime, qwen3.5-omni-flash-realtime |
-| **Coze (Volcengine)** | zh, en, ja, es, id, pt | N/A (no target model selection) |
+| Provider | Languages | Target Models | Max Audio Duration |
+|---|---|---|---|
+| **Qwen (DashScope)** | zh, en, de, it, pt, es, ja, ko, fr, ru | qwen3-tts-vc-2026-01-22, qwen3-tts-vc-realtime-2026-01-15, qwen3-tts-vc-realtime-2025-11-27, qwen3.5-omni-plus-realtime, qwen3.5-omni-flash-realtime | 60s |
+| **Coze (Volcengine)** | zh, en, ja, es, id, pt | N/A (no target model selection) | 30s |
+| **CosyVoice** | zh, en | N/A (no target model selection) | 60s |
 
 ## Prerequisites
 
 - **Qt 6.5+** with modules: Core, Quick, Qml, Network, Multimedia, LinguistTools
 - **CMake 3.16+**
 - **MinGW** (x64) or **MSVC** compiler
+- **FFmpeg** (ffmpeg.exe, ffprobe.exe) for video audio extraction and duration detection
 - **Inno Setup 6** (for building the installer, optional)
 
 ## Build
@@ -58,11 +62,11 @@ The output executable is at `build_release/bin/VoiceCloner.exe`.
    - Qwen/DashScope: `sk-...` key
    - Coze: `pat_...` Personal Access Token
 
-2. **Select Provider**: Choose between "Qwen (DashScope)" or "Volcengine (Coze)" from the Provider dropdown.
+2. **Select Provider**: Choose between "Qwen (DashScope)", "Volcengine (Coze)", or "CosyVoice" from the Provider dropdown.
 
 3. **Select Model & Language**: Pick a target model (Qwen only) and language.
 
-4. **Upload Audio**: Click "Browse..." to select an audio file (WAV, MP3, M4A, OGG, AAC, PCM; max 10 MB).
+4. **Upload Audio/Video**: Click "Browse..." to select an audio file (WAV, MP3, M4A, OGG, AAC, PCM; max 10 MB) or a video file (MP4, MKV, AVI, MOV, etc.). Video files will automatically have their audio extracted; audio exceeding the duration limit will be automatically trimmed.
 
 5. **Clone**: Enter a preferred name, display name, gender, and optional transcript (Coze), then click "Clone Voice".
 
@@ -89,6 +93,8 @@ voice-cloner/
 │   │   ├── VoiceCloner.h       # Abstract provider interface
 │   │   ├── QwenVoiceCloner.*   # Qwen/DashScope implementation
 │   │   ├── CozeVoiceCloner.*   # Coze implementation
+│   │   ├── CosyVoiceVoiceCloner.* # CosyVoice implementation
+│   │   ├── MediaExtractor.*    # Media extraction (video audio extraction, duration detection, trimming)
 │   │   ├── VoiceRecord.*       # Voice data model
 │   │   └── AudioEncoder.*      # Audio encoding
 │   ├── network/
@@ -103,9 +109,13 @@ voice-cloner/
 
 ## Architecture
 
-- **Provider Abstraction**: The `VoiceCloner` abstract class defines a common interface (`createVoice`, `listVoices`, `deleteVoice`, `previewVoice`). Concrete implementations (`QwenVoiceCloner`, `CozeVoiceCloner`) handle provider-specific API details.
+- **Provider Abstraction**: The `VoiceCloner` abstract class defines a common interface (`createVoice`, `listVoices`, `deleteVoice`, `previewVoice`). Concrete implementations (`QwenVoiceCloner`, `CozeVoiceCloner`, `CosyVoiceVoiceCloner`) handle provider-specific API details.
 
-- **Data Flow**: QML UI → `Application` (C++) → `VoiceCloner` subclass → HTTP API → JSON response → `CloneResult` struct → `VoiceRecord` (persisted to `voices.json`).
+- **Media Processing**: The `MediaExtractor` class handles video audio extraction (using FFmpeg) and audio duration detection/trimming (using ffprobe and ffmpeg).
+
+- **Duration Limits**: Each provider defines its maximum audio duration via `maxAudioDurationSec()`: Qwen (60s), Coze (30s), CosyVoice (60s). Audio exceeding these limits is automatically trimmed to the allowed range.
+
+- **Data Flow**: QML UI → `Application` (C++) → `MediaExtractor` (video extraction/audio trimming) → `VoiceCloner` subclass → HTTP API → JSON response → `CloneResult` struct → `VoiceRecord` (persisted to `voices.json`).
 
 - **Configuration**: API keys and settings are stored in `config.ini` via `QSettings`. Voice records are saved to `voices.json`.
 
