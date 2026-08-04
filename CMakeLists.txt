@@ -10,8 +10,18 @@ list(GET VERSION_PARTS 0 APP_VERSION_MAJOR)
 list(GET VERSION_PARTS 1 APP_VERSION_MINOR)
 list(GET VERSION_PARTS 2 APP_VERSION_PATCH)
 
-# Use Qt's 64-bit windres for .rc compilation (before project() for proper detection)
-set(CMAKE_RC_COMPILER "D:/Qt/Tools/mingw1310_64/bin/windres.exe")
+# Configure windres - use environment variable or let CMake auto-detect from PATH
+if(DEFINED ENV{WINDRES_PATH})
+    set(CMAKE_RC_COMPILER "$ENV{WINDRES_PATH}")
+else()
+    # Try common MinGW paths on Windows
+    find_program(CMAKE_RC_COMPILER windres
+        PATHS
+            "D:/Qt/Tools/mingw1310_64/bin"
+            "$ENV{ChocolateyInstall}/lib/mingw/tools/install/mingw64/bin"
+            "$ENV{ProgramFiles}/mingw64/bin"
+    )
+endif()
 
 project(VoiceCloner VERSION ${APP_VERSION} LANGUAGES CXX RC)
 
