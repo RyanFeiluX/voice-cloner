@@ -1,0 +1,56 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Extract version from tag
+        id: version
+        shell: bash
+        run: |
+          tag="${{ github.ref_name }}"
+          ver="${tag#v}"
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          echo "version=${ver}" >> "$GITHUB_OUTPUT"
+
+      - name: Verify VERSION.txt matches tag
+        shell: bash
+        run: |
+          file_ver="$(tr -d '[:space:]' < VERSION.txt)"
+          if [ "${file_ver}" != "${{ steps.version.outputs.version }}" ]; then
+            echo "::error::VERSION.txt (${file_ver}) does not match tag version (${{ steps.version.outputs.version }})"
+            exit 1
+          fi
+          echo "VERSION.txt matches tag version"
+
+      - name: Generate release notes
+        run: |
+          python tools/generate_release_notes.py \
+            --current-tag "${{ steps.version.outputs.tag }}" \
+            --repo-url "${{ github.server_url }}/${{ github.repository }}" \
+            --output release_notes.md
+
+      - name: Create pre-release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ steps.version.outputs.tag }}" \
+            --title "VoiceCloner v${{ steps.version.outputs.version }}" \
+            --notes-file release_notes.md \
+            --prerelease

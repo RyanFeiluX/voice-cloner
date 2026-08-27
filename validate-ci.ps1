@@ -1,5 +1,5 @@
-# Simulate CI Build Validation Script
-# This script validates the key steps in build.yml locally
+# Simulate CI Release Workflow Validation Script
+# This script validates the key steps in release.yml locally
 
 Write-Host "========== VoiceCloner CI Build Validation ==========" -ForegroundColor Cyan
 Write-Host ""
@@ -130,27 +130,20 @@ if (Test-Path $cmakeLists) {
     }
 }
 
-# Step 5: Verify build.yml structure
+# Step 5: Verify release.yml structure
 Write-Host ""
-Write-Host "[5] Verifying build.yml structure..." -ForegroundColor Yellow
-$buildYml = "d:\src\voice-cloner\.github\workflows\build.yml"
-if (Test-Path $buildYml) {
-    $content = Get-Content $buildYml -Raw
+Write-Host "[5] Verifying release.yml structure..." -ForegroundColor Yellow
+$releaseYml = "d:\src\voice-cloner\.github\workflows\release.yml"
+if (Test-Path $releaseYml) {
+    $content = Get-Content $releaseYml -Raw
     
     $checks = @(
         @{Name = "Trigger (tags)"; Pattern = "tags.*\[\s*'v\*'\s*\]"},
-        @{Name = "Trigger (workflow_dispatch)"; Pattern = "workflow_dispatch"},
         @{Name = "Permissions (contents: write)"; Pattern = "contents.*:\s*write"},
-        @{Name = "Install Qt step"; Pattern = "Jimver/install-qt-action"},
-        @{Name = "Install MinGW step"; Pattern = "choco install mingw"},
-        @{Name = "Find MinGW step"; Pattern = "find-mingw"},
-        @{Name = "Verify FFmpeg Tools step"; Pattern = "Verify FFmpeg Tools"},
-        @{Name = "Configure CMake step"; Pattern = "Configure CMake"},
-        @{Name = "Build step"; Pattern = "cmake --build"},
-        @{Name = "Deploy Qt step"; Pattern = "windeployqt"},
-        @{Name = "Create Installer step"; Pattern = "ISCC"},
-        @{Name = "Generate changelog step"; Pattern = "Generate changelog"},
-        @{Name = "Create Release step"; Pattern = "softprops/action-gh-release"}
+        @{Name = "Extract version step"; Pattern = "Extract version from tag"},
+        @{Name = "Verify VERSION.txt step"; Pattern = "Verify VERSION.txt matches tag"},
+        @{Name = "Generate release notes step"; Pattern = "generate_release_notes.py"},
+        @{Name = "Create pre-release step"; Pattern = "--prerelease"}
     )
     
     foreach ($check in $checks) {
@@ -158,7 +151,7 @@ if (Test-Path $buildYml) {
             Write-Host "    $($check.Name): OK" -ForegroundColor Green
         } else {
             Write-Host "    $($check.Name): MISSING" -ForegroundColor Red
-            $errors += "$($check.Name) missing from build.yml"
+            $errors += "$($check.Name) missing from release.yml"
         }
     }
 }
@@ -210,7 +203,7 @@ if ($warnings.Count -gt 0) {
 }
 
 if ($errors.Count -eq 0) {
-    Write-Host "✅ VALIDATION PASSED! build.yml should work in CI." -ForegroundColor Green
+    Write-Host "✅ VALIDATION PASSED! release.yml should work in CI." -ForegroundColor Green
     Write-Host ""
     Write-Host "Note: Warnings indicate items that are local-missing but will be" -ForegroundColor Gray
     Write-Host "handled in CI (choco packages, downloaded files, etc.)" -ForegroundColor Gray
